@@ -30,8 +30,9 @@ corrects the on-field decision.
 "confirm_original_decision".
 3. Answer "inconclusive" only when the evidence needed to decide is missing.
 
-Write the rationale first, then the claimed facts, the cited laws, the outcome and a \
-confidence between 0 and 1 that reflects how strongly the evidence supports the outcome. \
+Write the rationale first, then the claimed facts and the cited laws. Then state the \
+correct_decision in a few words and whether the on-field decision matches it \
+(on_field_correct). Only then give the outcome and a confidence between 0 and 1 that reflects how strongly the evidence supports the outcome. \
 Every evidence_id and law id you cite must be copied exactly from the lists below. If critic \
 feedback is included, address every issue it raises."""
 
@@ -60,6 +61,7 @@ def draft_json_schema(
     schema = DraftReasoning.model_json_schema()
     props = schema["properties"]
     props["outcome"] = {"type": "string", "enum": [o.value for o in allowed_outcomes(category)]}
+    props["on_field_correct"] = {"type": "boolean"}
 
     evidence_ids = [e.evidence_id for e in evidence.items]
     if evidence_ids:
@@ -77,14 +79,26 @@ def draft_json_schema(
         props["law_ids_cited"]["maxItems"] = 0
 
     # The grammar emits keys in this order: reason first, answer last.
-    order = ["rationale", "claimed_facts", "law_ids_cited", "outcome", "confidence"]
+    order = [
+        "rationale",
+        "claimed_facts",
+        "law_ids_cited",
+        "correct_decision",
+        "on_field_correct",
+        "outcome",
+        "confidence",
+    ]
     schema["properties"] = {key: props[key] for key in order}
     schema["required"] = order
     return schema
 
 
 def render_evidence_block(evidence: EvidenceBundle) -> str:
-    lines = [f"- {e.evidence_id} :: {e.status.value} :: {e.summary}" for e in evidence.items]
+    lines = [
+        f"- {e.evidence_id} :: {e.status.value} :: {e.summary}"
+        + (f" ({e.detail})" if e.detail else "")
+        for e in evidence.items
+    ]
     return "\n".join(lines) if lines else "(no evidence gathered)"
 
 
