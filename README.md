@@ -30,9 +30,11 @@ reviewed the way a senior AI Engineer hiring panel would look at it.
 Everything runs in Docker. With an NVIDIA GPU, Ollama uses it automatically.
 
 ```bash
-make up      # ollama + model pull + api, waits until healthy (first run pulls ~7 GB of models)
-# → Frontend: http://localhost:8000
+make up      # ollama + model pull + api + frontend + SigNoz, waits until healthy
+             # (the first run pulls ~7 GB of models)
+# → UI:       http://localhost:8080
 # → API docs: http://localhost:8000/docs
+# → SigNoz:   http://localhost:8085
 
 make docker-eval                              # held-out test split, both models, report saved
 make docker-eval EVAL_ARGS="--split dev"      # any `var-agent eval` options
@@ -46,6 +48,7 @@ For development (Python 3.12 and [uv](https://docs.astral.sh/uv/)):
 make setup   # virtualenv + pinned dependencies (CPU-only PyTorch)
 make test    # fully offline: no Ollama, no network, no GPU
 make lint    # ruff + black + mypy --strict
+make frontend  # UI: npm ci, vue-tsc, vitest, vite build (Node 22)
 make help    # every command
 ```
 
@@ -193,17 +196,33 @@ factory) built once at startup via a lifespan hook, never per-request.
 | `POST` | `/api/incidents/analyze` | Run the full agent on an `Incident`, returns a `Decision`, persists it |
 | `GET` | `/api/incidents` | List recent decisions (summary) |
 | `GET` | `/api/incidents/{decision_id}` | Fetch one full decision |
+| `GET` | `/api/examples` | The labelled eval incidents, used as examples by the UI |
+| `GET` | `/api/eval/latest?split=test` | Latest saved eval report (`make docker-eval` writes it) |
 
-The static frontend (`frontend/`) is served from the same process at `/`, so
-`var-agent serve` is the only command needed to run both.
+Every response carries an `X-Trace-Id` header, the OpenTelemetry trace of that request.
+The spec is exported to [`docs/openapi.json`](docs/openapi.json) by `make openapi`, and a
+test fails when it drifts from the code. Fields with a default are marked required in
+responses, so the generated client types match what the API actually returns.
 
 ### Frontend
 
-A single dependency-free HTML/CSS/JS page (`frontend/index.html`) — no build step,
-no framework. It submits an incident form, shows the outcome, confidence, the full
-observed/inferred/unknown fact breakdown, cited law excerpts, the critic's
-pass/fail report, and the complete node-by-node agent trace. Deliberately minimal:
-this project's grading priority is correctness and architecture, not UI polish.
+Vue 3 + TypeScript + Vite in its own container: nginx serves the build and proxies `/api`
+to the api service, so the browser sees one origin. The API types are generated from
+`docs/openapi.json` (`openapi-typescript`), so a backend change that breaks the UI fails
+`vue-tsc`.
+
+- **Analyze:** pick one of the 57 labelled incidents (or edit the JSON) and run the review.
+  Shows the incident with its signals (offside lines drawn on a pitch), the verdict and
+  confidence, whether it matches the label, the evidence grouped by fact status, the laws
+  cited, the critic report, the node-by-node trace and a link to the trace in SigNoz.
+- **History:** every stored decision, each opening its full report.
+- **Evaluation:** the latest saved report for dev or test: headline tiles, accuracy and
+  wrong-overturn charts against the baselines, accuracy by case tag, all metrics, and the
+  misses of each method.
+
+![Analyze](docs/img/ui-analyze.png)
+
+![Evaluation](docs/img/ui-evaluation.png)
 
 ### Evaluation
 
@@ -235,14 +254,19 @@ falling back to the stub, so a report always names the model it measured.
 |---|---|---|---|---|---|---|
 | majority class | 37% | 0.06 | 0% | 100% | - | - |
 | rule_only | 43% | 0.23 | 18% | 61% | - | - |
-| agent, `llama3.2:3b` | 40% | 0.43 | 35% | 17% | 0.44 | 2.3 s |
-| **agent, `qwen2.5:7b`** | **77%** | **0.72** | **6%** | 28% | 0.25 | 3.5 s |
+| agent, `llama3.2:3b` | 40% / 40% | 0.43 / 0.47 | 35% / 35% | 17% / 28% | 0.44 / 0.38 | 2.2 s |
+| **agent, `qwen2.5:7b`** | **77% / 74%** | **0.72 / 0.64** | **6% / 0%** | 28% / 39% | 0.25 / 0.29 | 3.4 s |
 
-On `text_only` cases the 7B agent gets 17/19 against 3/19 for `rule_only`: that is what the
-LLM adds. Full reports, per tag and per miss, are in
+Agent rows show two runs with the same prompt, dataset and model (`20261209-2016-test` and
+`20261209-2117-test`). Temperature 0 does not make Ollama deterministic on a GPU: 5 of the
+35 cases changed outcome between the runs, so differences of a few points are noise at this
+sample size. The gap to the baselines is not.
+
+On `text_only` cases the 7B agent gets 17/19 and 15/19 against 3/19 for `rule_only`: that is
+what the LLM adds. Full reports, per tag and per miss, are in
 [`data/eval/results/`](data/eval/results/).
 
-What moved the needle (measured on dev, `qwen2.5:7b`: 36% → 91%):
+What moved the needle (measured on dev, `qwen2.5:7b`: 36% → 91%, 95% on a later run):
 
 1. **Constrained decoding.** The JSON Schema goes to Ollama as a grammar, narrowed per
    incident: the outcome enum only holds the category's outcomes, and `evidence_id` /
@@ -267,11 +291,11 @@ src/var_agent/
   api/            FastAPI app, routers, dependency wiring
   db/             SQLAlchemy models/session/repository (SQLite)
   evaluation/     Eval dataset loader, baselines, metrics, harness
-  cli.py          `var-agent analyze|eval|serve`
+  cli.py          `var-agent analyze|eval|graph|openapi|serve`
 data/
   laws/           Local law knowledge base (RAG corpus)
   eval/           Synthetic labeled incidents
-frontend/         Static single-page UI
+frontend/         Vue 3 + TypeScript UI (Vite build served by nginx)
 tests/
   unit/           Fast, isolated (rule engine, critic, retriever, fake provider, eval)
   integration/    Full agent graph (FakeProvider) + FastAPI TestClient
@@ -307,7 +331,7 @@ paid services anywhere in this project.
 - The eval set is small (57 cases, labelled by one person) and synthetic: differences of
   one or two cases are noise. It measures reasoning over structured evidence, not vision.
 - The 7B agent sometimes **overrides the deterministic offside tool** (a +0.10 margin read
-  as onside) and is **overconfident** (mean confidence 0.97 at 77% accuracy). Next steps:
+  as onside) and is **overconfident** (mean confidence 0.92-0.97 at 74-77% accuracy). Next steps:
   a critic check that the outcome agrees with decisive tool verdicts, and calibrating
   confidence on dev instead of trusting the model's number.
 - `llama3.2:3b` does not hold the procedure: it is listed to show the effect of model
