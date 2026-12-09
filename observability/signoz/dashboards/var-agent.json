@@ -1,0 +1,332 @@
+{
+  "title": "VAR Agent",
+  "description": "Agent decisions, latency, LLM tokens and critic behaviour.",
+  "tags": [
+    "var-agent",
+    "llm"
+  ],
+  "version": "v4",
+  "variables": {},
+  "layout": [
+    {
+      "i": "2ec2d9ec-d912-53fd-9b1e-7140580c127d",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 6,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "1acb8420-8872-5f1e-ab8b-a918f3a226f1",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 6,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "494560f7-4077-5a80-b367-c0fa2e9669da",
+      "x": 0,
+      "y": 6,
+      "w": 6,
+      "h": 6,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "7a7b9a33-5197-5be5-a76c-0b350b986faa",
+      "x": 6,
+      "y": 6,
+      "w": 3,
+      "h": 6,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "698d4d65-4e31-5e23-af88-03f911dbe7fc",
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 6,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "e66bb630-39e7-58e9-996b-e3770fc39ece",
+      "x": 0,
+      "y": 12,
+      "w": 12,
+      "h": 8,
+      "moved": false,
+      "static": false
+    }
+  ],
+  "widgets": [
+    {
+      "id": "2ec2d9ec-d912-53fd-9b1e-7140580c127d",
+      "title": "Decisions by outcome",
+      "description": "Agent decisions per minute, split by VAR outcome.",
+      "panelTypes": "bar",
+      "isStacked": true,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "fillSpans": false,
+      "yAxisUnit": "none",
+      "softMin": null,
+      "softMax": null,
+      "thresholds": [],
+      "columnUnits": {},
+      "selectedLogFields": [],
+      "selectedTracesFields": [],
+      "mergeAllActiveQueries": false,
+      "query": {
+        "queryType": "clickhouse_sql",
+        "id": "fd5597f7-cda5-572c-95e8-802f195b4133",
+        "clickhouse_sql": [
+          {
+            "name": "A",
+            "legend": "{{outcome}}",
+            "disabled": false,
+            "query": "SELECT toStartOfInterval(timestamp, INTERVAL 1 MINUTE) AS ts, attributes_string['var_agent.decision.outcome'] AS outcome, toFloat64(count()) AS value FROM signoz_traces.distributed_signoz_index_v3 WHERE name = 'var_agent.decide' AND timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}} GROUP BY ts, outcome ORDER BY ts"
+          }
+        ],
+        "promql": [
+          {
+            "name": "A",
+            "query": "",
+            "legend": "",
+            "disabled": false
+          }
+        ],
+        "builder": {
+          "queryData": [],
+          "queryFormulas": [],
+          "queryTraceOperator": []
+        }
+      }
+    },
+    {
+      "id": "1acb8420-8872-5f1e-ab8b-a918f3a226f1",
+      "title": "Decision latency (s)",
+      "description": "End-to-end agent run time, p50 and p95.",
+      "panelTypes": "graph",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "fillSpans": false,
+      "yAxisUnit": "s",
+      "softMin": null,
+      "softMax": null,
+      "thresholds": [],
+      "columnUnits": {},
+      "selectedLogFields": [],
+      "selectedTracesFields": [],
+      "mergeAllActiveQueries": false,
+      "query": {
+        "queryType": "clickhouse_sql",
+        "id": "5dabfe68-b4be-5877-a155-825ce6372570",
+        "clickhouse_sql": [
+          {
+            "name": "A",
+            "legend": "{{quantile}}",
+            "disabled": false,
+            "query": "SELECT ts, quantile, value FROM (SELECT toStartOfInterval(timestamp, INTERVAL 1 MINUTE) AS ts, quantile(0.5)(durationNano) / 1e9 AS p50, quantile(0.95)(durationNano) / 1e9 AS p95 FROM signoz_traces.distributed_signoz_index_v3 WHERE name = 'var_agent.decide' AND timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}} GROUP BY ts) ARRAY JOIN ['p50', 'p95'] AS quantile, [p50, p95] AS value ORDER BY ts"
+          }
+        ],
+        "promql": [
+          {
+            "name": "A",
+            "query": "",
+            "legend": "",
+            "disabled": false
+          }
+        ],
+        "builder": {
+          "queryData": [],
+          "queryFormulas": [],
+          "queryTraceOperator": []
+        }
+      }
+    },
+    {
+      "id": "494560f7-4077-5a80-b367-c0fa2e9669da",
+      "title": "LLM tokens per minute",
+      "description": "Input and output tokens sent to Ollama (GenAI semantic conventions).",
+      "panelTypes": "graph",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "fillSpans": false,
+      "yAxisUnit": "none",
+      "softMin": null,
+      "softMax": null,
+      "thresholds": [],
+      "columnUnits": {},
+      "selectedLogFields": [],
+      "selectedTracesFields": [],
+      "mergeAllActiveQueries": false,
+      "query": {
+        "queryType": "clickhouse_sql",
+        "id": "ed00760f-d553-56a5-a733-0c53a79f8fad",
+        "clickhouse_sql": [
+          {
+            "name": "A",
+            "legend": "{{type}}",
+            "disabled": false,
+            "query": "SELECT ts, type, value FROM (SELECT toStartOfInterval(timestamp, INTERVAL 1 MINUTE) AS ts, sum(attributes_number['gen_ai.usage.input_tokens']) AS input, sum(attributes_number['gen_ai.usage.output_tokens']) AS output FROM signoz_traces.distributed_signoz_index_v3 WHERE attributes_string['gen_ai.operation.name'] = 'chat' AND timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}} GROUP BY ts) ARRAY JOIN ['input', 'output'] AS type, [input, output] AS value ORDER BY ts"
+          }
+        ],
+        "promql": [
+          {
+            "name": "A",
+            "query": "",
+            "legend": "",
+            "disabled": false
+          }
+        ],
+        "builder": {
+          "queryData": [],
+          "queryFormulas": [],
+          "queryTraceOperator": []
+        }
+      }
+    },
+    {
+      "id": "7a7b9a33-5197-5be5-a76c-0b350b986faa",
+      "title": "Critic pass rate",
+      "description": "Share of drafts the deterministic critic accepted.",
+      "panelTypes": "value",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "fillSpans": false,
+      "yAxisUnit": "percentunit",
+      "softMin": null,
+      "softMax": null,
+      "thresholds": [],
+      "columnUnits": {},
+      "selectedLogFields": [],
+      "selectedTracesFields": [],
+      "mergeAllActiveQueries": false,
+      "query": {
+        "queryType": "clickhouse_sql",
+        "id": "a1c293ad-70e7-52f9-ac0c-57af268a9c4a",
+        "clickhouse_sql": [
+          {
+            "name": "A",
+            "legend": "",
+            "disabled": false,
+            "query": "SELECT avg(toFloat64(attributes_bool['var_agent.critic.passed'])) AS value FROM signoz_traces.distributed_signoz_index_v3 WHERE name = 'agent.critic' AND timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}}"
+          }
+        ],
+        "promql": [
+          {
+            "name": "A",
+            "query": "",
+            "legend": "",
+            "disabled": false
+          }
+        ],
+        "builder": {
+          "queryData": [],
+          "queryFormulas": [],
+          "queryTraceOperator": []
+        }
+      }
+    },
+    {
+      "id": "698d4d65-4e31-5e23-af88-03f911dbe7fc",
+      "title": "Revisions per decision",
+      "description": "Average critic-driven revision loops.",
+      "panelTypes": "value",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "fillSpans": false,
+      "yAxisUnit": "none",
+      "softMin": null,
+      "softMax": null,
+      "thresholds": [],
+      "columnUnits": {},
+      "selectedLogFields": [],
+      "selectedTracesFields": [],
+      "mergeAllActiveQueries": false,
+      "query": {
+        "queryType": "clickhouse_sql",
+        "id": "1c94e6cd-42e1-51d6-a495-19f39bd3552e",
+        "clickhouse_sql": [
+          {
+            "name": "A",
+            "legend": "",
+            "disabled": false,
+            "query": "SELECT avg(attributes_number['var_agent.decision.revisions']) AS value FROM signoz_traces.distributed_signoz_index_v3 WHERE name = 'var_agent.decide' AND timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}}"
+          }
+        ],
+        "promql": [
+          {
+            "name": "A",
+            "query": "",
+            "legend": "",
+            "disabled": false
+          }
+        ],
+        "builder": {
+          "queryData": [],
+          "queryFormulas": [],
+          "queryTraceOperator": []
+        }
+      }
+    },
+    {
+      "id": "e66bb630-39e7-58e9-996b-e3770fc39ece",
+      "title": "Recent decisions",
+      "description": "Last agent runs; paste a trace_id into Traces to see every node and the LLM call.",
+      "panelTypes": "table",
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "fillSpans": false,
+      "yAxisUnit": "none",
+      "softMin": null,
+      "softMax": null,
+      "thresholds": [],
+      "columnUnits": {},
+      "selectedLogFields": [],
+      "selectedTracesFields": [],
+      "mergeAllActiveQueries": false,
+      "query": {
+        "queryType": "clickhouse_sql",
+        "id": "6fbbb0ed-c9b2-5a98-bf4f-a797390b8aa8",
+        "clickhouse_sql": [
+          {
+            "name": "A",
+            "legend": "",
+            "disabled": false,
+            "query": "SELECT toString(timestamp) AS time, serviceName AS service, traceID AS trace_id, attributes_string['var_agent.incident.category'] AS category, attributes_string['var_agent.incident.subtype'] AS subtype, attributes_string['var_agent.decision.outcome'] AS outcome, toString(round(attributes_number['var_agent.decision.confidence'], 2)) AS confidence, toString(toUInt8(attributes_number['var_agent.decision.revisions'])) AS revisions, toString(round(durationNano / 1e9, 2)) AS seconds FROM signoz_traces.distributed_signoz_index_v3 WHERE name = 'var_agent.decide' AND timestamp BETWEEN {{.start_datetime}} AND {{.end_datetime}} ORDER BY timestamp DESC LIMIT 50"
+          }
+        ],
+        "promql": [
+          {
+            "name": "A",
+            "query": "",
+            "legend": "",
+            "disabled": false
+          }
+        ],
+        "builder": {
+          "queryData": [],
+          "queryFormulas": [],
+          "queryTraceOperator": []
+        }
+      }
+    }
+  ]
+}
