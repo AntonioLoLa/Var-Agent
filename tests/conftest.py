@@ -25,9 +25,8 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             item.add_marker(layer)
 
 
-@pytest.fixture(scope="session", autouse=True)
-def _tracer_provider() -> None:
-    # Set before the app's own setup runs: the first global provider wins.
+def pytest_configure(config: pytest.Config) -> None:
+    # Before collection: importing var_agent.api.app builds the app, and the first provider wins.
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(_SPANS))
     trace.set_tracer_provider(provider)

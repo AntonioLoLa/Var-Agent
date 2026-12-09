@@ -62,6 +62,14 @@ def graph() -> None:
 
 
 @app.command()
+def openapi() -> None:
+    """Print the API's OpenAPI spec as JSON."""
+    from var_agent.api.app import create_app
+
+    typer.echo(json.dumps(create_app().openapi(), indent=2))
+
+
+@app.command()
 def serve(host: str = "0.0.0.0", port: int = 8000, reload: bool = False) -> None:
     """Run the FastAPI app (serves both the API under /api and the static frontend)."""
     import uvicorn
