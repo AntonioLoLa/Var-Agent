@@ -10,7 +10,7 @@ COMPOSE := docker compose -f docker-compose.yml \
 	$(if $(shell docker info 2>/dev/null | grep -q nvidia && echo y),-f docker-compose.gpu.yml)
 
 .PHONY: help setup lock lint format typecheck test test-unit test-integration coverage \
-        serve analyze eval up down logs docker-eval clean
+        serve analyze eval up down logs docker-eval graph clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -69,6 +69,12 @@ logs: ## Tail the stack logs
 
 docker-eval: ## Run the evaluation harness inside the stack
 	$(COMPOSE) --profile eval run --rm --build eval
+
+graph: ## Generate docs/graph/agent.mmd from the code and render it to PNG
+	mkdir -p docs/graph
+	$(COMPOSE) run --rm --no-deps -T api var-agent graph > docs/graph/agent.mmd
+	docker run --rm -u $$(id -u):$$(id -g) -v "$$PWD/docs/graph":/data minlag/mermaid-cli \
+		-i /data/agent.mmd -o /data/agent.png -s 2 -b white
 
 clean: ## Remove caches and the local database
 	rm -rf .pytest_cache .ruff_cache .mypy_cache .coverage coverage.xml data/var_agent.db

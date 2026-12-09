@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from var_agent.agent.graph import run_agent
+from var_agent.agent.graph import build_graph, run_agent
 from var_agent.evaluation.dataset import load_eval_dataset
 from var_agent.llm.fake_provider import FakeProvider
 from var_agent.retrieval.retriever import LawRetriever
@@ -58,3 +58,16 @@ def test_agent_is_inconclusive_when_evidence_is_conservative(retriever: LawRetri
     case = CASES["sfp_inconclusive_no_signal"]
     decision = run_agent(case.incident, retriever, FakeProvider())
     assert decision.outcome.value == "inconclusive"
+
+
+def test_graph_mermaid_lists_every_node(retriever):
+    mermaid = build_graph(retriever, FakeProvider()).get_graph().draw_mermaid()
+    for node in (
+        "classify_incident",
+        "gather_evidence",
+        "retrieve_laws",
+        "reason",
+        "critic",
+        "finalize",
+    ):
+        assert node in mermaid

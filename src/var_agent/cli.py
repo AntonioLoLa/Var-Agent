@@ -38,6 +38,17 @@ def eval() -> None:
 
 
 @app.command()
+def graph() -> None:
+    """Print the agent graph as Mermaid. Builds the graph without running it."""
+    from var_agent.agent.graph import build_graph
+    from var_agent.llm.fake_provider import FakeProvider
+    from var_agent.retrieval.embeddings import HashingEmbedder
+
+    compiled = build_graph(LawRetriever(embedder=HashingEmbedder()), FakeProvider())
+    typer.echo(compiled.get_graph().draw_mermaid(), nl=False)
+
+
+@app.command()
 def serve(host: str = "0.0.0.0", port: int = 8000, reload: bool = False) -> None:
     """Run the FastAPI app (serves both the API under /api and the static frontend)."""
     import uvicorn
