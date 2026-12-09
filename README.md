@@ -27,33 +27,35 @@ reviewed the way a senior AI Engineer hiring panel would look at it.
 
 ## Quickstart
 
-Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+Everything runs in Docker. With an NVIDIA GPU, Ollama uses it automatically.
+
+```bash
+make up      # ollama + model pull + api, waits until healthy (first run pulls ~7 GB of models)
+# → Frontend: http://localhost:8000
+# → API docs: http://localhost:8000/docs
+
+make docker-eval                              # held-out test split, both models, report saved
+make docker-eval EVAL_ARGS="--split dev"      # any `var-agent eval` options
+make graph                                    # regenerate docs/graph/agent.mmd and agent.png
+make down
+```
+
+For development (Python 3.12 and [uv](https://docs.astral.sh/uv/)):
 
 ```bash
 make setup   # virtualenv + pinned dependencies (CPU-only PyTorch)
-
-# Optional: real local LLM reasoning via Ollama (https://ollama.com)
-ollama pull llama3.2:3b
-# Without it the app falls back to a deterministic offline stub (FakeProvider).
-
-make serve
-# → API:      http://localhost:8000/api
-# → Frontend: http://localhost:8000
-# → Docs:     http://localhost:8000/docs
-```
-
-Other commands (`make help` lists them all):
-
-```bash
-make analyze   # run the agent on examples/sample_incident.json
-make eval      # agent vs. three baselines
-make test      # fully offline: no Ollama, no network, no GPU
-make lint      # ruff + black + mypy --strict
+make test    # fully offline: no Ollama, no network, no GPU
+make lint    # ruff + black + mypy --strict
+make help    # every command
 ```
 
 ## Architecture
 
 ### The pipeline is a LangGraph state machine, not a chat loop
+
+![Agent graph](docs/graph/agent.png)
+
+Generated from the code with `make graph`, so it can't drift from the implementation.
 
 ```
 classify_incident → gather_evidence → retrieve_laws → reason ⇄ critic → finalize
@@ -115,12 +117,12 @@ edge, not a prompt instruction.
 ### LLM provider abstraction
 
 `llm/base.py` defines a one-method `LLMProvider` protocol
-(`complete_json(system, user) -> str`). Two implementations:
+(`complete_json(system, user, json_schema) -> str`). Two implementations:
 
-- `OllamaProvider` (`llm/ollama_provider.py`) — talks to a local Ollama server over
-  HTTP using JSON mode (`format: "json"`), compatible with essentially any model
-  Ollama serves, rather than relying on native function-calling (which small
-  quantized local models support unreliably).
+- `OllamaProvider` (`llm/ollama_provider.py`) — talks to Ollama over HTTP and passes the
+  JSON Schema as `format`, so decoding is constrained to it (temperature 0). This works
+  with any model Ollama serves, unlike native function-calling, which small quantized
+  local models support unreliably.
 - `FakeProvider` (`llm/fake_provider.py`) — a genuinely deterministic, offline,
   keyword-based reasoner over the exact same prompt format. Not a test mock: it's a
   real, inspectable code path used for (a) unit/integration tests without Ollama,
@@ -177,23 +179,52 @@ this project's grading priority is correctness and architecture, not UI polish.
 
 ### Evaluation
 
-`data/eval/cases.jsonl` — 14 hand-labeled synthetic incidents spanning all four VAR
-review categories (goal/offside, penalty/handball, red card/DOGSO, red card/serious
-foul play, mistaken identity), including deliberately ambiguous cases where the
-correct behavior is `inconclusive` (i.e., the dataset rewards *not* guessing).
+`data/eval/cases.jsonl` holds 57 hand-labelled synthetic incidents, split into **dev (22)**,
+used to tune prompts, and **test (35)**, scored once at the end. Each case has tags so the
+report shows *where* a method fails:
 
-`var-agent eval` (`evaluation/run_eval.py`) scores four methods against it:
+| tag | what it tests |
+|---|---|
+| `clear` | the deterministic signal settles it |
+| `edge` | level offside, 0.1-unit margins, attacks towards x=0, ball on the line |
+| `on_field_direction` | the referee was already right, or wrong in the other direction |
+| `rule_trap` | law exceptions a keyword heuristic misses: passive offside, deliberate play reset, DOGSO in the box with an attempt to play the ball |
+| `text_only` | the evidence is only in observed facts, with no numeric signals |
+| `conflicting` | contradictory evidence: no clear and obvious error, so the decision stands |
+| `missing_data` | the right answer is `inconclusive` |
 
-- `baseline/majority_class` — always predicts the dataset's most common label
-- `baseline/random` — uniform random choice, seeded for reproducibility
-- `baseline/rule_only` — the deterministic rule engine's evidence run through a
-  flat keyword heuristic, with **no** RAG, **no** LLM, and **no** critic
-- `var_agent` — the full graph, with whatever LLM provider is configured
+`var-agent eval` scores three baselines (majority class fitted on dev, seeded random, and
+`rule_only`: rule engine + keyword heuristic, no LLM, RAG or critic) and the agent with each
+model passed in `--models`. Beyond accuracy and macro-F1 it reports **wrong overturns**
+(VAR intervening when it shouldn't, the costliest error) separately from **missed
+overturns**, confidence calibration (ECE), critic pass rate, revisions, law retrieval
+recall@4, citation recall and latency. An unavailable model makes the eval fail instead of
+falling back to the stub, so a report always names the model it measured.
 
-This isolates how much the LLM + RAG + critic layers add over pure rule-matching,
-and reports the critic's pass rate alongside accuracy — a system that's "accurate"
-only because the critic rubber-stamps everything would show up as a low
-`critic_pass_rate` alongside high accuracy, which is itself a red flag worth seeing.
+#### Results (held-out test, 35 cases)
+
+| method | accuracy | macro-F1 | wrong overturn | missed overturn | ECE | p50 latency |
+|---|---|---|---|---|---|---|
+| majority class | 37% | 0.06 | 0% | 100% | - | - |
+| rule_only | 43% | 0.23 | 18% | 61% | - | - |
+| agent, `llama3.2:3b` | 40% | 0.43 | 35% | 17% | 0.44 | 2.3 s |
+| **agent, `qwen2.5:7b`** | **77%** | **0.72** | **6%** | 28% | 0.25 | 3.5 s |
+
+On `text_only` cases the 7B agent gets 17/19 against 3/19 for `rule_only`: that is what the
+LLM adds. Full reports, per tag and per miss, are in
+[`data/eval/results/`](data/eval/results/).
+
+What moved the needle (measured on dev, `qwen2.5:7b`: 36% → 91%):
+
+1. **Constrained decoding.** The JSON Schema goes to Ollama as a grammar, narrowed per
+   incident: the outcome enum only holds the category's outcomes, and `evidence_id` /
+   `law_ids_cited` only the ids actually provided. Invalid enums and hallucinated ids
+   become impossible instead of being caught afterwards.
+2. **An explicit procedure.** Tool evidence is authoritative; work out the correct decision,
+   then compare it with the on-field one. The model writes its rationale,
+   `correct_decision` and `on_field_correct` before the outcome, and the critic rejects an
+   outcome that contradicts that assessment.
+3. **Showing the tools' detail**, not just their one-line summary.
 
 ## Project layout
 
@@ -245,6 +276,14 @@ paid services anywhere in this project.
 - `FakeProvider`'s "reasoning" is flat keyword matching, not real language
   understanding — it exists for offline testing/eval baselines, and is never used to
   claim real reasoning quality.
+- The eval set is small (57 cases, labelled by one person) and synthetic: differences of
+  one or two cases are noise. It measures reasoning over structured evidence, not vision.
+- The 7B agent sometimes **overrides the deterministic offside tool** (a +0.10 margin read
+  as onside) and is **overconfident** (mean confidence 0.97 at 77% accuracy). Next steps:
+  a critic check that the outcome agrees with decisive tool verdicts, and calibrating
+  confidence on dev instead of trusting the model's number.
+- `llama3.2:3b` does not hold the procedure: it is listed to show the effect of model
+  size, not as a usable configuration.
 
 ## Engineering decisions worth calling out
 

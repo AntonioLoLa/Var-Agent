@@ -21,6 +21,9 @@ make serve           # API + static frontend on :8000, auto-reload
 make analyze         # run the agent on examples/sample_incident.json (FILE=... to override)
 make eval            # agent vs baselines over data/eval/cases.jsonl
 make lock            # refreeze requirements.lock after changing dependencies
+make up / down       # Docker stack: ollama (+ model pull) and api, waits until healthy
+make docker-eval     # eval inside the stack (EVAL_ARGS="--split dev --models qwen2.5:7b")
+make graph           # regenerate docs/graph/agent.mmd + agent.png from the code
 ```
 
 Everything runs through `.venv/bin/python`. Tests run fully offline: `FakeProvider` replaces
@@ -31,6 +34,13 @@ Ollama and `HashingEmbedder` replaces the sentence-transformers model.
 Markers are strict and follow the folder (`tests/conftest.py` adds them): `unit` for
 `tests/unit`, `integration` for `tests/integration`. Mark anything needing live internet or a
 running Ollama as `network`; CI deselects it.
+
+### Evaluation
+
+Tune prompts and schemas on `--split dev` only; `test` is scored once per change set and the
+report saved with `--save` to `data/eval/results/`. Never fix a test-set miss by editing the
+prompt for that case. A new case needs `split`, `tags`, `expected_law_ids` and a `notes` line
+that justifies the label with the law.
 
 ## Architecture
 
