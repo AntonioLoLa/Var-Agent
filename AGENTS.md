@@ -7,7 +7,8 @@ Guidance for coding agents (and humans) working in this repository.
 An agentic football VAR decision system. A structured incident goes through a LangGraph
 pipeline: deterministic Python evidence tools, local RAG over IFAB law excerpts, one LLM
 reasoning step (Ollama), and a deterministic critic that can reject the draft. Local-first:
-no paid APIs, no keys. `README.md` explains the design and reports results.
+no paid APIs, no keys. `README.md` explains the design and reports results; `docs/adr/` records the decisions
+behind it (add one when you make a decision of that weight).
 
 ## Commands
 
@@ -34,7 +35,9 @@ Ollama and `HashingEmbedder` replaces the sentence-transformers model.
 
 Markers are strict and follow the folder (`tests/conftest.py` adds them): `unit` for
 `tests/unit`, `integration` for `tests/integration`. Mark anything needing live internet or a
-running Ollama as `network`; CI deselects it.
+running Ollama as `network`; CI deselects it. CI (`.github/workflows/ci.yml`) runs `make lint`,
+`make coverage` (fails under 85%), `make frontend`, an API-types drift check and a docker
+smoke test with the fake provider.
 
 ### Evaluation
 
