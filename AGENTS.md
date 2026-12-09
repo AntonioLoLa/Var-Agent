@@ -17,7 +17,7 @@ make lint            # ruff + black --check + mypy --strict (all three must pass
 make format          # ruff --fix + black
 make test            # full suite, excluding tests marked `network`
 make coverage        # tests + coverage report
-make serve           # API + static frontend on :8000, auto-reload
+make serve           # API on :8000, auto-reload (UI dev server: cd frontend && npm run dev)
 make analyze         # run the agent on examples/sample_incident.json (FILE=... to override)
 make eval            # agent vs baselines over data/eval/cases.jsonl
 make lock            # refreeze requirements.lock after changing dependencies

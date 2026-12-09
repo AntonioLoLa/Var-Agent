@@ -10,7 +10,7 @@ COMPOSE := docker compose -f docker-compose.yml \
 	$(if $(shell docker info 2>/dev/null | grep -q nvidia && echo y),-f docker-compose.gpu.yml)
 
 .PHONY: help setup lock lint format typecheck test test-unit test-integration coverage \
-        serve analyze eval up down logs docker-eval graph signoz-dashboard clean
+        serve analyze eval up down logs docker-eval graph signoz-dashboard openapi frontend clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -49,7 +49,7 @@ test-integration: ## Run integration tests only
 coverage: ## Run tests with a coverage report
 	$(PYTHON) -m pytest -m "not network" --cov --cov-report=term-missing --cov-report=xml
 
-serve: ## Run the API + frontend on :8000 with auto-reload
+serve: ## Run the API on :8000 with auto-reload (frontend: cd frontend && npm run dev)
 	$(PYTHON) -m var_agent.cli serve --reload
 
 analyze: ## Analyze the sample incident (override with FILE=path.json)
@@ -76,6 +76,13 @@ graph: ## Generate docs/graph/agent.mmd from the code and render it to PNG
 	$(COMPOSE) run --rm --no-deps -T api var-agent graph > docs/graph/agent.mmd
 	docker run --rm -u $$(id -u):$$(id -g) -v "$$PWD/docs/graph":/data minlag/mermaid-cli \
 		-i /data/agent.mmd -o /data/agent.png -s 2 -b white
+
+openapi: ## Export docs/openapi.json and regenerate the frontend's types from it
+	$(PYTHON) -m var_agent.cli openapi > docs/openapi.json
+	cd frontend && npm run -s gen:types
+
+frontend: ## Install, typecheck, test and build the UI
+	cd frontend && npm ci --no-audit --no-fund && npm run typecheck && npm test && npm run build
 
 signoz-dashboard: ## Import observability/signoz/dashboards/*.json into the running SigNoz
 	python3 observability/signoz/import_dashboards.py

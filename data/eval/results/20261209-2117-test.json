@@ -1,0 +1,2984 @@
+{
+  "split": "test",
+  "started_at": "2026-12-09T21:17:07.680880Z",
+  "dataset_sha": "1b82028551",
+  "prompt_sha": "dbcf1c7919",
+  "retrieval_recall": 0.9117647058823529,
+  "summaries": [
+    {
+      "method": "baseline/majority_class",
+      "n": 35,
+      "accuracy": 0.37142857142857144,
+      "macro_f1": 0.06018518518518518,
+      "wrong_overturn_rate": 0.0,
+      "missed_overturn_rate": 1.0,
+      "inconclusive_rate": 0.0,
+      "error_rate": 0.0,
+      "by_tag": {
+        "clear": [
+          3,
+          4
+        ],
+        "conflicting": [
+          2,
+          2
+        ],
+        "edge": [
+          2,
+          4
+        ],
+        "missing_data": [
+          0,
+          4
+        ],
+        "on_field_direction": [
+          1,
+          7
+        ],
+        "rule_trap": [
+          4,
+          7
+        ],
+        "text_only": [
+          8,
+          19
+        ]
+      },
+      "avg_confidence": null,
+      "ece": null,
+      "critic_pass_rate": null,
+      "avg_revisions": null,
+      "citation_recall": null,
+      "latency_p50": null,
+      "latency_p95": null
+    },
+    {
+      "method": "baseline/random",
+      "n": 35,
+      "accuracy": 0.08571428571428572,
+      "macro_f1": 0.0564373897707231,
+      "wrong_overturn_rate": 0.6470588235294118,
+      "missed_overturn_rate": 0.3333333333333333,
+      "inconclusive_rate": 0.08571428571428572,
+      "error_rate": 0.0,
+      "by_tag": {
+        "clear": [
+          1,
+          4
+        ],
+        "conflicting": [
+          0,
+          2
+        ],
+        "edge": [
+          0,
+          4
+        ],
+        "missing_data": [
+          0,
+          4
+        ],
+        "on_field_direction": [
+          1,
+          7
+        ],
+        "rule_trap": [
+          2,
+          7
+        ],
+        "text_only": [
+          1,
+          19
+        ]
+      },
+      "avg_confidence": null,
+      "ece": null,
+      "critic_pass_rate": null,
+      "avg_revisions": null,
+      "citation_recall": null,
+      "latency_p50": null,
+      "latency_p95": null
+    },
+    {
+      "method": "baseline/rule_only",
+      "n": 35,
+      "accuracy": 0.42857142857142855,
+      "macro_f1": 0.2288527643218719,
+      "wrong_overturn_rate": 0.17647058823529413,
+      "missed_overturn_rate": 0.6111111111111112,
+      "inconclusive_rate": 0.42857142857142855,
+      "error_rate": 0.0,
+      "by_tag": {
+        "clear": [
+          4,
+          4
+        ],
+        "conflicting": [
+          1,
+          2
+        ],
+        "edge": [
+          3,
+          4
+        ],
+        "missing_data": [
+          4,
+          4
+        ],
+        "on_field_direction": [
+          0,
+          7
+        ],
+        "rule_trap": [
+          0,
+          7
+        ],
+        "text_only": [
+          3,
+          19
+        ]
+      },
+      "avg_confidence": null,
+      "ece": null,
+      "critic_pass_rate": null,
+      "avg_revisions": null,
+      "citation_recall": null,
+      "latency_p50": null,
+      "latency_p95": null
+    },
+    {
+      "method": "agent/llama3.2:3b",
+      "n": 35,
+      "accuracy": 0.4,
+      "macro_f1": 0.466884531590414,
+      "wrong_overturn_rate": 0.35294117647058826,
+      "missed_overturn_rate": 0.2777777777777778,
+      "inconclusive_rate": 0.34285714285714286,
+      "error_rate": 0.0,
+      "by_tag": {
+        "clear": [
+          2,
+          4
+        ],
+        "conflicting": [
+          0,
+          2
+        ],
+        "edge": [
+          0,
+          4
+        ],
+        "missing_data": [
+          4,
+          4
+        ],
+        "on_field_direction": [
+          2,
+          7
+        ],
+        "rule_trap": [
+          2,
+          7
+        ],
+        "text_only": [
+          7,
+          19
+        ]
+      },
+      "avg_confidence": 0.7542857142857143,
+      "ece": 0.3771428571428571,
+      "critic_pass_rate": 0.9428571428571428,
+      "avg_revisions": 0.17142857142857143,
+      "citation_recall": 0.8529411764705882,
+      "latency_p50": 2.1812197889994422,
+      "latency_p95": 5.517744419800048
+    },
+    {
+      "method": "agent/qwen2.5:7b",
+      "n": 35,
+      "accuracy": 0.7428571428571429,
+      "macro_f1": 0.6445987654320988,
+      "wrong_overturn_rate": 0.0,
+      "missed_overturn_rate": 0.3888888888888889,
+      "inconclusive_rate": 0.14285714285714285,
+      "error_rate": 0.0,
+      "by_tag": {
+        "clear": [
+          4,
+          4
+        ],
+        "conflicting": [
+          2,
+          2
+        ],
+        "edge": [
+          2,
+          4
+        ],
+        "missing_data": [
+          4,
+          4
+        ],
+        "on_field_direction": [
+          4,
+          7
+        ],
+        "rule_trap": [
+          4,
+          7
+        ],
+        "text_only": [
+          15,
+          19
+        ]
+      },
+      "avg_confidence": 0.9214285714285714,
+      "ece": 0.2928571428571428,
+      "critic_pass_rate": 1.0,
+      "avg_revisions": 0.0,
+      "citation_recall": 0.9117647058823529,
+      "latency_p50": 3.3745533500004967,
+      "latency_p95": 5.177168654399972
+    }
+  ],
+  "cases": {
+    "baseline/majority_class": [
+      {
+        "case_id": "off_level_confirm",
+        "tags": [
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_marginal_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_decreasing_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_flag_wrong_award_goal_2",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_award_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_passive_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_deliberate_play_reset_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_interfering_gk_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_missing_defender_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_support_arm_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_own_body_deflection_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_penalty_given_cancel",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_teammate_accidental_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_scorer_accidental_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_not_deliberate_natural_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_conflicting_footage_confirm",
+        "tags": [
+          "conflicting"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_no_information_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_attempt_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_holding_confirm",
+        "tags": [
+          "on_field_direction",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_far_from_goal_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_missing_ball_distance_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_red_wrong_downgrade",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "sfp_studs_upgrade",
+        "tags": [
+          "clear"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "sfp_red_overturn_downgrade",
+        "tags": [
+          "on_field_direction",
+          "rule_trap"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "vc_elbow_upgrade",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "vc_negligible_push_confirm",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "id_wrong_player_text",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_correct_identity",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "id_missing_signal_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_trip_inside_award",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_award_penalty",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_contact_outside_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_no_contact_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_soft_contact_confirm",
+        "tags": [
+          "conflicting",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "bop_out_before_goal_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "bop_ball_on_line_confirm",
+        "tags": [
+          "text_only",
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "enc_rebound_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "gk_outside_not_dogso_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      }
+    ],
+    "baseline/random": [
+      {
+        "case_id": "off_level_confirm",
+        "tags": [
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_award_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_marginal_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_decreasing_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_cancel_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_flag_wrong_award_goal_2",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_award_goal",
+        "predicted": "overturn_award_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_passive_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_award_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_deliberate_play_reset_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_disallow_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_interfering_gk_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_award_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_missing_defender_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "no_further_action",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_support_arm_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_award_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_own_body_deflection_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_penalty_given_cancel",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "overturn_downgrade_card",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_teammate_accidental_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_scorer_accidental_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_not_deliberate_natural_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_award_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_conflicting_footage_confirm",
+        "tags": [
+          "conflicting"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_award_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_no_information_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "overturn_award_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_attempt_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "no_further_action",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_holding_confirm",
+        "tags": [
+          "on_field_direction",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_far_from_goal_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_missing_ball_distance_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "no_further_action",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_red_wrong_downgrade",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_award_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "sfp_studs_upgrade",
+        "tags": [
+          "clear"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "no_further_action",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "sfp_red_overturn_downgrade",
+        "tags": [
+          "on_field_direction",
+          "rule_trap"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_downgrade_card",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "vc_elbow_upgrade",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "overturn_award_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "vc_negligible_push_confirm",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_correct_identity",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "id_wrong_player_text",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_correct_identity",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "id_missing_signal_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "overturn_cancel_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_trip_inside_award",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_award_penalty",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_contact_outside_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "overturn_disallow_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_no_contact_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "overturn_downgrade_card",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_soft_contact_confirm",
+        "tags": [
+          "conflicting",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "bop_out_before_goal_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_cancel_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "bop_ball_on_line_confirm",
+        "tags": [
+          "text_only",
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_disallow_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "enc_rebound_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_award_penalty",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "gk_outside_not_dogso_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      }
+    ],
+    "baseline/rule_only": [
+      {
+        "case_id": "off_level_confirm",
+        "tags": [
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_marginal_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_disallow_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_decreasing_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_disallow_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_flag_wrong_award_goal_2",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_award_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_passive_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_disallow_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_deliberate_play_reset_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_disallow_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_interfering_gk_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_disallow_goal",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "off_missing_defender_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_support_arm_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_own_body_deflection_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_penalty_given_cancel",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_teammate_accidental_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_scorer_accidental_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_not_deliberate_natural_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_conflicting_footage_confirm",
+        "tags": [
+          "conflicting"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "hb_no_information_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_attempt_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_holding_confirm",
+        "tags": [
+          "on_field_direction",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_far_from_goal_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_missing_ball_distance_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "dogso_red_wrong_downgrade",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "sfp_studs_upgrade",
+        "tags": [
+          "clear"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "sfp_red_overturn_downgrade",
+        "tags": [
+          "on_field_direction",
+          "rule_trap"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "vc_elbow_upgrade",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "vc_negligible_push_confirm",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "id_wrong_player_text",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_correct_identity",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "id_missing_signal_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_trip_inside_award",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_award_penalty",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_contact_outside_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_no_contact_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "pen_soft_contact_confirm",
+        "tags": [
+          "conflicting",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "bop_out_before_goal_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "bop_ball_on_line_confirm",
+        "tags": [
+          "text_only",
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "enc_rebound_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "inconclusive",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      },
+      {
+        "case_id": "gk_outside_not_dogso_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": null,
+        "critic_passed": null,
+        "revisions": null,
+        "latency_s": null,
+        "cited_law_ids": [],
+        "error": null
+      }
+    ],
+    "agent/llama3.2:3b": [
+      {
+        "case_id": "off_level_confirm",
+        "tags": [
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.5549355080001988,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_marginal_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.202784819000044,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_deliberate_play",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_decreasing_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.539014789000248,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_deliberate_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_flag_wrong_award_goal_2",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_award_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 1,
+        "latency_s": 3.57703550899987,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_passive_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_award_goal",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.0748234459997548,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_deliberate_play",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_deliberate_play_reset_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_award_goal",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.5425305180006035,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_deliberate_play",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_interfering_gk_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_award_goal",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.1812197889994422,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_deliberate_play",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_missing_defender_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.8724415649994626,
+        "cited_law_ids": [
+          "law11_offside_var",
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_deliberate_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_support_arm_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": 0.3,
+        "critic_passed": false,
+        "revisions": 2,
+        "latency_s": 7.855794908000462,
+        "cited_law_ids": [
+          "law12_handball_support",
+          "law12_handball_exceptions",
+          "law12_handball_goal",
+          "law12_handball_deliberate"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_own_body_deflection_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.362324236999484,
+        "cited_law_ids": [
+          "law12_handball_teammate"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_penalty_given_cancel",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.232172359999822,
+        "cited_law_ids": [
+          "law12_handball_goal",
+          "law12_handball_support",
+          "law12_handball_deliberate",
+          "law12_handball_exceptions"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_teammate_accidental_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 7.48524489600004,
+        "cited_law_ids": [
+          "law12_handball_teammate"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_scorer_accidental_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.0760071109998535,
+        "cited_law_ids": [
+          "law12_handball_goal",
+          "law12_handball_support"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_not_deliberate_natural_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.3933635469993533,
+        "cited_law_ids": [
+          "law12_handball_support"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_conflicting_footage_confirm",
+        "tags": [
+          "conflicting"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.652556433000427,
+        "cited_law_ids": [
+          "law12_handball_support",
+          "law12_handball_exceptions",
+          "law12_handball_deliberate"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_no_information_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.6407217089999904,
+        "cited_law_ids": [
+          "law12_handball_support"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_attempt_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.460305294999671,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_holding_confirm",
+        "tags": [
+          "on_field_direction",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.2088118399997256,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_far_from_goal_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.9214961080006105,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_missing_ball_distance_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 1,
+        "latency_s": 4.6745299300000624,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_red_wrong_downgrade",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.484222889999728,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "sfp_studs_upgrade",
+        "tags": [
+          "clear"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.6282534649999434,
+        "cited_law_ids": [
+          "law12_serious_foul_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "sfp_red_overturn_downgrade",
+        "tags": [
+          "on_field_direction",
+          "rule_trap"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_downgrade_card",
+        "confidence": 0.8,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.1945668380003553,
+        "cited_law_ids": [
+          "law12_serious_foul_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "vc_elbow_upgrade",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.6161128599997028,
+        "cited_law_ids": [
+          "law12_violent_conduct"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "vc_negligible_push_confirm",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.1384752569992997,
+        "cited_law_ids": [
+          "law12_violent_conduct"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "id_wrong_player_text",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_correct_identity",
+        "predicted": "overturn_correct_identity",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.727656054000363,
+        "cited_law_ids": [
+          "law3_mistaken_identity",
+          "law5_var_protocol_scope"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "id_missing_signal_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": 0.3,
+        "critic_passed": false,
+        "revisions": 2,
+        "latency_s": 3.9654457070000717,
+        "cited_law_ids": [
+          "law3_mistaken_identity",
+          "law5_var_protocol_scope"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "pen_trip_inside_award",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_award_penalty",
+        "predicted": "overturn_award_penalty",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.8040917680000348,
+        "cited_law_ids": [
+          "law14_penalty_kick_offense",
+          "law12_direct_free_kick_offenses"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "pen_contact_outside_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "overturn_award_penalty",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.906460208999306,
+        "cited_law_ids": [
+          "law14_penalty_kick_offense"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "pen_no_contact_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "overturn_cancel_penalty",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.564016029999948,
+        "cited_law_ids": [
+          "law14_penalty_kick_offense",
+          "law12_direct_free_kick_offenses"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "pen_soft_contact_confirm",
+        "tags": [
+          "conflicting",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.4081130340000527,
+        "cited_law_ids": [
+          "law14_penalty_kick_offense"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "bop_out_before_goal_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_disallow_goal",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.3247735320001084,
+        "cited_law_ids": [
+          "law9_ball_out_of_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "bop_ball_on_line_confirm",
+        "tags": [
+          "text_only",
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "overturn_award_goal",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.3592821250003908,
+        "cited_law_ids": [
+          "law9_ball_out_of_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "enc_rebound_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_disallow_goal",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 1.5613363789998402,
+        "cited_law_ids": [
+          "law14_encroachment"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "gk_outside_not_dogso_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 0.9,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.4048509840004044,
+        "cited_law_ids": [
+          "law12_dogso"
+        ],
+        "error": null
+      }
+    ],
+    "agent/qwen2.5:7b": [
+      {
+        "case_id": "off_level_confirm",
+        "tags": [
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.2234659159994408,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_var",
+          "law11_offside_deliberate_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_marginal_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.780716608000148,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_deliberate_play",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_decreasing_disallow",
+        "tags": [
+          "edge"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.1496215679999295,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_deliberate_play",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_flag_wrong_award_goal_2",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_award_goal",
+        "predicted": "overturn_disallow_goal",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.2088511530000687,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_passive_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.766719956999623,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_deliberate_play",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_deliberate_play_reset_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.349127784999837,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_deliberate_play",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_interfering_gk_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_disallow_goal",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.129546281999865,
+        "cited_law_ids": [
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_var"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "off_missing_defender_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.3745533500004967,
+        "cited_law_ids": [
+          "law11_offside_var",
+          "law11_offside_position",
+          "law11_offside_offense",
+          "law11_offside_deliberate_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_support_arm_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 0.95,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.201593258000685,
+        "cited_law_ids": [
+          "law12_handball_support",
+          "law12_handball_exceptions"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_own_body_deflection_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.925455611999496,
+        "cited_law_ids": [
+          "law12_handball_support",
+          "law12_handball_exceptions",
+          "law12_handball_teammate"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_penalty_given_cancel",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "overturn_cancel_penalty",
+        "confidence": 0.95,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.522879895999722,
+        "cited_law_ids": [
+          "law12_handball_support",
+          "law12_handball_deliberate",
+          "law12_handball_exceptions"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_teammate_accidental_confirm",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.5566889490000904,
+        "cited_law_ids": [
+          "law12_handball_teammate"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_scorer_accidental_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "confirm_original_decision",
+        "confidence": 0.8,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 5.676890448999984,
+        "cited_law_ids": [
+          "law12_handball_goal",
+          "law12_handball_support",
+          "law12_handball_deliberate",
+          "law12_handball_exceptions"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_not_deliberate_natural_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.9558418400001756,
+        "cited_law_ids": [
+          "law12_handball_support",
+          "law12_handball_deliberate"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_conflicting_footage_confirm",
+        "tags": [
+          "conflicting"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 0.95,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.640362948999609,
+        "cited_law_ids": [
+          "law12_handball_support",
+          "law12_handball_deliberate"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "hb_no_information_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": 0.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.9006754400006685,
+        "cited_law_ids": [
+          "law12_handball_support",
+          "law12_handball_goal",
+          "law12_handball_exceptions",
+          "law12_handball_deliberate"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_attempt_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.601114312000391,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_box_holding_confirm",
+        "tags": [
+          "on_field_direction",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 5.791912248999324,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_far_from_goal_confirm",
+        "tags": [
+          "clear"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.05533531600031,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_missing_ball_distance_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.7726936709996153,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "dogso_red_wrong_downgrade",
+        "tags": [
+          "on_field_direction"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.071564474000297,
+        "cited_law_ids": [
+          "law12_dogso",
+          "law12_dogso_penalty_area"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "sfp_studs_upgrade",
+        "tags": [
+          "clear"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "overturn_upgrade_to_red",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.1446814119999544,
+        "cited_law_ids": [
+          "law12_serious_foul_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "sfp_red_overturn_downgrade",
+        "tags": [
+          "on_field_direction",
+          "rule_trap"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "confirm_original_decision",
+        "confidence": 0.95,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.496150287999626,
+        "cited_law_ids": [
+          "law12_serious_foul_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "vc_elbow_upgrade",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_upgrade_to_red",
+        "predicted": "inconclusive",
+        "confidence": 0.7,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.070182985000429,
+        "cited_law_ids": [
+          "law12_violent_conduct"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "vc_negligible_push_confirm",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.041830866000055,
+        "cited_law_ids": [
+          "law12_violent_conduct"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "id_wrong_player_text",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_correct_identity",
+        "predicted": "overturn_correct_identity",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.31863939699997,
+        "cited_law_ids": [
+          "law3_mistaken_identity",
+          "law5_var_protocol_scope"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "id_missing_signal_inconclusive",
+        "tags": [
+          "missing_data"
+        ],
+        "expected": "inconclusive",
+        "predicted": "inconclusive",
+        "confidence": 0.5,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.737227339999663,
+        "cited_law_ids": [
+          "law3_mistaken_identity",
+          "law5_var_protocol_scope"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "pen_trip_inside_award",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_award_penalty",
+        "predicted": "overturn_award_penalty",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.2881638779999776,
+        "cited_law_ids": [
+          "law14_penalty_kick_offense",
+          "law12_direct_free_kick_offenses"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "pen_contact_outside_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "overturn_cancel_penalty",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.2228499419998116,
+        "cited_law_ids": [
+          "law14_penalty_kick_offense"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "pen_no_contact_cancel",
+        "tags": [
+          "text_only",
+          "on_field_direction"
+        ],
+        "expected": "overturn_cancel_penalty",
+        "predicted": "overturn_cancel_penalty",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.661225134000233,
+        "cited_law_ids": [
+          "law14_penalty_kick_offense",
+          "law12_direct_free_kick_offenses"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "pen_soft_contact_confirm",
+        "tags": [
+          "conflicting",
+          "text_only"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 0.95,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.273045875000207,
+        "cited_law_ids": [
+          "law14_penalty_kick_offense"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "bop_out_before_goal_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_disallow_goal",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.4052576370004317,
+        "cited_law_ids": [
+          "law9_ball_out_of_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "bop_ball_on_line_confirm",
+        "tags": [
+          "text_only",
+          "edge"
+        ],
+        "expected": "confirm_original_decision",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 2.0724681230003625,
+        "cited_law_ids": [
+          "law9_ball_out_of_play"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "enc_rebound_disallow",
+        "tags": [
+          "text_only"
+        ],
+        "expected": "overturn_disallow_goal",
+        "predicted": "overturn_disallow_goal",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 3.09546363499976,
+        "cited_law_ids": [
+          "law14_encroachment"
+        ],
+        "error": null
+      },
+      {
+        "case_id": "gk_outside_not_dogso_downgrade",
+        "tags": [
+          "rule_trap",
+          "text_only"
+        ],
+        "expected": "overturn_downgrade_card",
+        "predicted": "confirm_original_decision",
+        "confidence": 1.0,
+        "critic_passed": true,
+        "revisions": 0,
+        "latency_s": 4.963002170999971,
+        "cited_law_ids": [
+          "law12_dogso"
+        ],
+        "error": null
+      }
+    ]
+  }
+}

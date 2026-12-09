@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel
+from var_agent.domain.models import ApiModel
 
 
-class DecisionSummary(BaseModel):
+class DecisionSummary(ApiModel):
     decision_id: str
     incident_id: str
     outcome: str
@@ -14,7 +14,7 @@ class DecisionSummary(BaseModel):
     created_at: datetime
 
 
-class HealthStatus(BaseModel):
+class HealthStatus(ApiModel):
     status: str
     llm_provider: str
     ollama_server_up: bool | None = None

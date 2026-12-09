@@ -29,7 +29,6 @@ ENV PYTHONUNBUFFERED=1 \
 # --------------------------------------------------------------------------------------
 FROM base AS api
 
-COPY frontend/ frontend/
 EXPOSE 8000
 CMD ["var-agent", "serve", "--host", "0.0.0.0", "--port", "8000"]
 

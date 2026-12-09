@@ -1,0 +1,1496 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VAR Agent",
+    "description": "AI-powered football VAR decision system \u2014 local-first, agentic, RAG-grounded.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "description": "`llm_provider` is fixed at startup; the `ollama_*` fields are a live probe.",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/incidents/analyze": {
+      "post": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "Analyze Incident",
+        "operationId": "analyze_incident_api_incidents_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Incident-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Decision"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/incidents": {
+      "get": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "List Recent Decisions",
+        "operationId": "list_recent_decisions_api_incidents_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DecisionSummary"
+                  },
+                  "title": "Response List Recent Decisions Api Incidents Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/incidents/{decision_id}": {
+      "get": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "Get Decision By Id",
+        "operationId": "get_decision_by_id_api_incidents__decision_id__get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Decision"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/examples": {
+      "get": {
+        "tags": [
+          "examples"
+        ],
+        "summary": "Labelled incidents from the eval set",
+        "operationId": "list_examples_api_examples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EvalCase"
+                  },
+                  "type": "array",
+                  "title": "Response List Examples Api Examples Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/eval/latest": {
+      "get": {
+        "tags": [
+          "evaluation"
+        ],
+        "summary": "Latest saved evaluation report for a split",
+        "operationId": "get_latest_report_api_eval_latest_get",
+        "parameters": [
+          {
+            "name": "split",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "dev",
+                "test"
+              ],
+              "type": "string",
+              "default": "test",
+              "title": "Split"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalReport"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No report saved for this split"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AgentStep": {
+        "properties": {
+          "step": {
+            "type": "integer",
+            "title": "Step"
+          },
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step",
+          "node",
+          "summary",
+          "timestamp"
+        ],
+        "title": "AgentStep"
+      },
+      "CaseRecord": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "expected": {
+            "$ref": "#/components/schemas/DecisionOutcome"
+          },
+          "predicted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "critic_passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critic Passed"
+          },
+          "revisions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisions"
+          },
+          "latency_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency S"
+          },
+          "cited_law_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cited Law Ids"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "tags",
+          "expected",
+          "predicted",
+          "confidence",
+          "critic_passed",
+          "revisions",
+          "latency_s",
+          "cited_law_ids",
+          "error"
+        ],
+        "title": "CaseRecord"
+      },
+      "CriticIssue": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Machine-readable issue code, e.g. 'unsupported_claim'"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity",
+            "description": "'error' blocks finalization, 'warning' does not",
+            "default": "error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "severity"
+        ],
+        "title": "CriticIssue"
+      },
+      "CriticReport": {
+        "properties": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/CriticIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "checked_claims": {
+            "type": "integer",
+            "title": "Checked Claims",
+            "default": 0
+          },
+          "checked_law_citations": {
+            "type": "integer",
+            "title": "Checked Law Citations",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "passed",
+          "issues",
+          "checked_claims",
+          "checked_law_citations"
+        ],
+        "title": "CriticReport"
+      },
+      "Decision": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "title": "Incident Id"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/DecisionOutcome"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "evidence_used": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "type": "array",
+            "title": "Evidence Used"
+          },
+          "law_references": {
+            "items": {
+              "$ref": "#/components/schemas/LawReference"
+            },
+            "type": "array",
+            "title": "Law References"
+          },
+          "fact_breakdown": {
+            "$ref": "#/components/schemas/FactBreakdown"
+          },
+          "critic_report": {
+            "$ref": "#/components/schemas/CriticReport"
+          },
+          "revisions": {
+            "type": "integer",
+            "title": "Revisions",
+            "default": 0
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/AgentStep"
+            },
+            "type": "array",
+            "title": "Trace"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_id",
+          "incident_id",
+          "outcome",
+          "confidence",
+          "rationale",
+          "evidence_used",
+          "law_references",
+          "fact_breakdown",
+          "critic_report",
+          "revisions",
+          "trace",
+          "created_at"
+        ],
+        "title": "Decision"
+      },
+      "DecisionOutcome": {
+        "type": "string",
+        "enum": [
+          "confirm_original_decision",
+          "overturn_award_goal",
+          "overturn_disallow_goal",
+          "overturn_award_penalty",
+          "overturn_cancel_penalty",
+          "overturn_upgrade_to_red",
+          "overturn_downgrade_card",
+          "overturn_correct_identity",
+          "no_further_action",
+          "inconclusive"
+        ],
+        "title": "DecisionOutcome"
+      },
+      "DecisionSummary": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "title": "Incident Id"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "passed_critic": {
+            "type": "boolean",
+            "title": "Passed Critic"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_id",
+          "incident_id",
+          "outcome",
+          "confidence",
+          "passed_critic",
+          "created_at"
+        ],
+        "title": "DecisionSummary"
+      },
+      "EvalCase": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "incident": {
+            "$ref": "#/components/schemas/Incident-Output"
+          },
+          "expected_outcome": {
+            "$ref": "#/components/schemas/DecisionOutcome"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "test"
+            ],
+            "title": "Split",
+            "default": "test"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "expected_law_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Expected Law Ids"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "incident",
+          "expected_outcome",
+          "split",
+          "tags",
+          "expected_law_ids",
+          "notes"
+        ],
+        "title": "EvalCase"
+      },
+      "EvalReport": {
+        "properties": {
+          "split": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Split"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "dataset_sha": {
+            "type": "string",
+            "title": "Dataset Sha"
+          },
+          "prompt_sha": {
+            "type": "string",
+            "title": "Prompt Sha"
+          },
+          "retrieval_recall": {
+            "type": "number",
+            "title": "Retrieval Recall"
+          },
+          "summaries": {
+            "items": {
+              "$ref": "#/components/schemas/EvalSummary"
+            },
+            "type": "array",
+            "title": "Summaries"
+          },
+          "cases": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/CaseRecord"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "split",
+          "started_at",
+          "dataset_sha",
+          "prompt_sha",
+          "retrieval_recall",
+          "summaries",
+          "cases"
+        ],
+        "title": "EvalReport",
+        "description": "What `--save` writes as JSON and the API serves."
+      },
+      "EvalSummary": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          },
+          "macro_f1": {
+            "type": "number",
+            "title": "Macro F1"
+          },
+          "wrong_overturn_rate": {
+            "type": "number",
+            "title": "Wrong Overturn Rate"
+          },
+          "missed_overturn_rate": {
+            "type": "number",
+            "title": "Missed Overturn Rate"
+          },
+          "inconclusive_rate": {
+            "type": "number",
+            "title": "Inconclusive Rate"
+          },
+          "error_rate": {
+            "type": "number",
+            "title": "Error Rate"
+          },
+          "by_tag": {
+            "additionalProperties": {
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "object",
+            "title": "By Tag"
+          },
+          "avg_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Confidence"
+          },
+          "ece": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ece"
+          },
+          "critic_pass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critic Pass Rate"
+          },
+          "avg_revisions": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Revisions"
+          },
+          "citation_recall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation Recall"
+          },
+          "latency_p50": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency P50"
+          },
+          "latency_p95": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency P95"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "n",
+          "accuracy",
+          "macro_f1",
+          "wrong_overturn_rate",
+          "missed_overturn_rate",
+          "inconclusive_rate",
+          "error_rate",
+          "by_tag",
+          "avg_confidence",
+          "ece",
+          "critic_pass_rate",
+          "avg_revisions",
+          "citation_recall",
+          "latency_p50",
+          "latency_p95"
+        ],
+        "title": "EvalSummary"
+      },
+      "EvidenceItem": {
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "title": "Evidence Id"
+          },
+          "source": {
+            "$ref": "#/components/schemas/EvidenceSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FactStatus"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "Short human-readable statement of the evidence"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail",
+            "description": "Optional longer explanation"
+          },
+          "law_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LawReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "source",
+          "status",
+          "summary",
+          "detail",
+          "law_reference"
+        ],
+        "title": "EvidenceItem"
+      },
+      "EvidenceSource": {
+        "type": "string",
+        "enum": [
+          "incident_input",
+          "deterministic_tool",
+          "law_retrieval"
+        ],
+        "title": "EvidenceSource"
+      },
+      "FactBreakdown": {
+        "properties": {
+          "observed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Observed"
+          },
+          "inferred": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inferred"
+          },
+          "unknown": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unknown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "observed",
+          "inferred",
+          "unknown"
+        ],
+        "title": "FactBreakdown"
+      },
+      "FactStatus": {
+        "type": "string",
+        "enum": [
+          "observed",
+          "inferred",
+          "unknown"
+        ],
+        "title": "FactStatus",
+        "description": "Epistemic status of a fact.\n\nOBSERVED comes from the incident input, INFERRED from a deterministic tool and UNKNOWN\nmarks missing evidence."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "llm_provider": {
+            "type": "string",
+            "title": "Llm Provider"
+          },
+          "ollama_server_up": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ollama Server Up"
+          },
+          "ollama_model_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ollama Model Available"
+          },
+          "ollama_available_models": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ollama Available Models"
+          },
+          "laws_indexed": {
+            "type": "integer",
+            "title": "Laws Indexed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "llm_provider",
+          "ollama_server_up",
+          "ollama_model_available",
+          "ollama_available_models",
+          "laws_indexed"
+        ],
+        "title": "HealthStatus"
+      },
+      "Incident-Input": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "title": "Incident Id"
+          },
+          "match_minute": {
+            "type": "integer",
+            "maximum": 130.0,
+            "minimum": 0.0,
+            "title": "Match Minute"
+          },
+          "category": {
+            "$ref": "#/components/schemas/IncidentCategory"
+          },
+          "subtype": {
+            "$ref": "#/components/schemas/IncidentSubtype",
+            "default": "other"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Referee-visible textual account of what happened"
+          },
+          "on_field_decision": {
+            "type": "string",
+            "title": "On Field Decision",
+            "description": "What the referee originally decided/awarded"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchLocation-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerInvolvement-Input"
+            },
+            "type": "array",
+            "title": "Players"
+          },
+          "observed_facts": {
+            "items": {
+              "$ref": "#/components/schemas/ObservedFact-Input"
+            },
+            "type": "array",
+            "title": "Observed Facts"
+          },
+          "signals": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Signals",
+            "description": "Raw structured signals available to deterministic tools, e.g. {'attacker_x': 87.5, 'last_defender_x': 85.0} for an offside check."
+          }
+        },
+        "type": "object",
+        "required": [
+          "match_minute",
+          "category",
+          "description",
+          "on_field_decision"
+        ],
+        "title": "Incident"
+      },
+      "Incident-Output": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "title": "Incident Id"
+          },
+          "match_minute": {
+            "type": "integer",
+            "maximum": 130.0,
+            "minimum": 0.0,
+            "title": "Match Minute"
+          },
+          "category": {
+            "$ref": "#/components/schemas/IncidentCategory"
+          },
+          "subtype": {
+            "$ref": "#/components/schemas/IncidentSubtype",
+            "default": "other"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Referee-visible textual account of what happened"
+          },
+          "on_field_decision": {
+            "type": "string",
+            "title": "On Field Decision",
+            "description": "What the referee originally decided/awarded"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchLocation-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerInvolvement-Output"
+            },
+            "type": "array",
+            "title": "Players"
+          },
+          "observed_facts": {
+            "items": {
+              "$ref": "#/components/schemas/ObservedFact-Output"
+            },
+            "type": "array",
+            "title": "Observed Facts"
+          },
+          "signals": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Signals",
+            "description": "Raw structured signals available to deterministic tools, e.g. {'attacker_x': 87.5, 'last_defender_x': 85.0} for an offside check."
+          }
+        },
+        "type": "object",
+        "required": [
+          "incident_id",
+          "match_minute",
+          "category",
+          "subtype",
+          "description",
+          "on_field_decision",
+          "location",
+          "players",
+          "observed_facts",
+          "signals"
+        ],
+        "title": "Incident"
+      },
+      "IncidentCategory": {
+        "type": "string",
+        "enum": [
+          "goal",
+          "penalty_decision",
+          "direct_red_card",
+          "mistaken_identity"
+        ],
+        "title": "IncidentCategory",
+        "description": "The four situations VAR may review under the IFAB protocol."
+      },
+      "IncidentSubtype": {
+        "type": "string",
+        "enum": [
+          "offside",
+          "handball",
+          "foul_challenge",
+          "denying_obvious_goalscoring_opportunity",
+          "serious_foul_play",
+          "violent_conduct",
+          "ball_out_of_play",
+          "handling_by_goalkeeper",
+          "encroachment",
+          "identity_mistake",
+          "other"
+        ],
+        "title": "IncidentSubtype",
+        "description": "Selects the deterministic tools and law tags for an incident."
+      },
+      "LawReference": {
+        "properties": {
+          "law_id": {
+            "type": "string",
+            "title": "Law Id",
+            "description": "Stable id, e.g. 'law11_offside_definition'"
+          },
+          "law_number": {
+            "type": "string",
+            "title": "Law Number",
+            "description": "e.g. 'Law 11'"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "snippet": {
+            "type": "string",
+            "title": "Snippet",
+            "description": "The retrieved excerpt actually shown to the LLM"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "Retriever similarity score",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "law_id",
+          "law_number",
+          "title",
+          "snippet",
+          "score"
+        ],
+        "title": "LawReference"
+      },
+      "ObservedFact-Input": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Short machine-friendly identifier, e.g. 'contact_point'"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FactStatus",
+            "default": "observed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "title": "ObservedFact",
+        "description": "Ground-truth fact from the incident input. The LLM only reads these."
+      },
+      "ObservedFact-Output": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Short machine-friendly identifier, e.g. 'contact_point'"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FactStatus",
+            "default": "observed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "value",
+          "status"
+        ],
+        "title": "ObservedFact",
+        "description": "Ground-truth fact from the incident input. The LLM only reads these."
+      },
+      "PitchLocation-Input": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "X",
+            "description": "0 = own goal line, 100 = opponent goal line"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "description": "0 = left touchline, 100 = right touchline"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone",
+            "description": "Human-readable zone, e.g. 'penalty area'"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "PitchLocation",
+        "description": "Normalised 0-100 pitch grid."
+      },
+      "PitchLocation-Output": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "X",
+            "description": "0 = own goal line, 100 = opponent goal line"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "description": "0 = left touchline, 100 = right touchline"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone",
+            "description": "Human-readable zone, e.g. 'penalty area'"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "zone"
+        ],
+        "title": "PitchLocation",
+        "description": "Normalised 0-100 pitch grid."
+      },
+      "PlayerInvolvement-Input": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "title": "Player Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "role": {
+            "$ref": "#/components/schemas/PlayerRole"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchLocation-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "name",
+          "team",
+          "role"
+        ],
+        "title": "PlayerInvolvement"
+      },
+      "PlayerInvolvement-Output": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "title": "Player Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "role": {
+            "$ref": "#/components/schemas/PlayerRole"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchLocation-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "name",
+          "team",
+          "role",
+          "location"
+        ],
+        "title": "PlayerInvolvement"
+      },
+      "PlayerRole": {
+        "type": "string",
+        "enum": [
+          "attacker",
+          "defender",
+          "goalkeeper"
+        ],
+        "title": "PlayerRole"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
