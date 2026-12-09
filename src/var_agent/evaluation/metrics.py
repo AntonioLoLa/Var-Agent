@@ -29,7 +29,7 @@ def score(
 
     per_case = [
         (case.case_id, case.expected_outcome, pred, case.expected_outcome == pred)
-        for case, pred in zip(cases, predictions)
+        for case, pred in zip(cases, predictions, strict=True)
     ]
     correct = sum(1 for *_rest, is_correct in per_case if is_correct)
     n = len(cases)
@@ -53,5 +53,7 @@ def format_report(results: list[EvalResult]) -> str:
     for r in results:
         conf = f"{r.avg_confidence:.2f}" if r.avg_confidence is not None else "-"
         cpr = f"{r.critic_pass_rate:.2f}" if r.critic_pass_rate is not None else "-"
-        lines.append(f"{r.method:<28} {r.accuracy:>10.2%} {f'{r.correct}/{r.n}':>10} {conf:>10} {cpr:>12}")
+        lines.append(
+            f"{r.method:<28} {r.accuracy:>10.2%} {f'{r.correct}/{r.n}':>10} {conf:>10} {cpr:>12}"
+        )
     return "\n".join(lines)

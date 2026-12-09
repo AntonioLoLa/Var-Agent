@@ -1,27 +1,12 @@
-"""Builds and compiles the VAR Agent LangGraph.
+"""Agent graph: classify -> evidence -> laws -> reason <-> critic -> finalize.
 
-Graph shape:
-
-    classify_incident -> gather_evidence -> retrieve_laws -> reason -> critic
-                                                                  ^        |
-                                                                  |        v
-                                                                  +---- (loop, up to max_revisions)
-                                                                           |
-                                                                           v
-                                                                       finalize -> END
-
-This is the orchestration layer: everything upstream of `reason` is
-deterministic Python, `reason` is the single LLM call per attempt, and
-`critic` is a second, independent deterministic verification pass with the
-authority to send the agent back to `reason` with concrete feedback. This
-loop is the "critic can reject unsupported reasoning" requirement from the
-project brief, implemented as a real graph edge rather than a prompt
-instruction.
+The critic can send the draft back to `reason` up to `max_revisions` times.
 """
 
 from __future__ import annotations
 
 from langgraph.graph import END, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 
 from var_agent.agent.nodes import AgentRuntime
 from var_agent.agent.state import AgentState, initial_state
@@ -30,7 +15,9 @@ from var_agent.llm.base import LLMProvider
 from var_agent.retrieval.retriever import LawRetriever
 
 
-def build_graph(retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 2):
+def build_graph(
+    retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 2
+) -> CompiledStateGraph:  # type: ignore[type-arg]
     runtime = AgentRuntime(retriever=retriever, llm=llm, max_revisions=max_revisions)
 
     graph = StateGraph(AgentState)
@@ -56,9 +43,12 @@ def build_graph(retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 
     return graph.compile()
 
 
-def run_agent(incident: Incident, retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 2) -> Decision:
+def run_agent(
+    incident: Incident, retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 2
+) -> Decision:
     compiled = build_graph(retriever, llm, max_revisions=max_revisions)
     result = compiled.invoke(initial_state(incident))
     decision = result["final_decision"]
-    assert decision is not None  # `finalize` always sets it before reaching END
+    if not isinstance(decision, Decision):
+        raise RuntimeError("agent finished without a decision")
     return decision

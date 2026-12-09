@@ -61,7 +61,9 @@ class TestOffside:
 
 class TestHandball:
     def test_deliberate_is_dispositive_offense(self):
-        incident = _incident(IncidentSubtype.HANDBALL, {"deliberate": True, "hand_position": "natural"})
+        incident = _incident(
+            IncidentSubtype.HANDBALL, {"deliberate": True, "hand_position": "natural"}
+        )
         evidence = evaluate_handball(incident)
         assert len(evidence) == 1
         assert "deliberate handling" in evidence[0].summary
@@ -133,7 +135,11 @@ class TestDogso:
 def test_serious_foul_play_reports_only_true_flags():
     incident = _incident(
         IncidentSubtype.SERIOUS_FOUL_PLAY,
-        {"excessive_force": True, "endangers_safety": False, "contact_with_studs_or_high_boot": False},
+        {
+            "excessive_force": True,
+            "endangers_safety": False,
+            "contact_with_studs_or_high_boot": False,
+        },
     )
     evidence = evaluate_serious_foul_play(incident)
     assert len(evidence) == 1

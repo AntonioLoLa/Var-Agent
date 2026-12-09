@@ -1,11 +1,4 @@
-"""Loader for the local IFAB Laws of the Game knowledge base.
-
-The knowledge base is a small, hand-curated JSON file (`data/laws/laws_of_the_game.json`)
-of paraphrased law excerpts with stable ids. It is intentionally NOT the full
-Laws of the Game text — this is a demonstration project, not a legal
-reference — but every entry is tagged with the incident subtype(s) it applies
-to and is what gets embedded and indexed for retrieval.
-"""
+"""Loader for the curated, paraphrased IFAB law excerpts in `data/laws`."""
 
 from __future__ import annotations
 

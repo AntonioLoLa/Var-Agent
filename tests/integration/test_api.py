@@ -1,9 +1,4 @@
-"""API integration tests via FastAPI's TestClient.
-
-Uses `VAR_AGENT_LLM_PROVIDER=fake` and a temp-file SQLite database so the
-suite never touches the developer's real `data/var_agent.db` and never
-requires Ollama to be running.
-"""
+"""API tests with FakeProvider and a temporary SQLite database."""
 
 from __future__ import annotations
 
@@ -34,7 +29,11 @@ def _offside_incident_payload() -> dict:
         "subtype": "offside",
         "description": "Striker runs through and scores.",
         "on_field_decision": "goal awarded",
-        "signals": {"attacker_x": 87.5, "second_last_defender_x": 85.0, "attack_direction": "increasing"},
+        "signals": {
+            "attacker_x": 87.5,
+            "second_last_defender_x": 85.0,
+            "attack_direction": "increasing",
+        },
     }
 
 
@@ -75,5 +74,7 @@ def test_get_unknown_decision_returns_404(client: TestClient):
 
 
 def test_invalid_incident_payload_returns_422(client: TestClient):
-    response = client.post("/api/incidents/analyze", json={"description": "missing required fields"})
+    response = client.post(
+        "/api/incidents/analyze", json={"description": "missing required fields"}
+    )
     assert response.status_code == 422

@@ -1,23 +1,12 @@
-"""Node implementations for the VAR Agent LangGraph.
+"""LangGraph nodes.
 
-Design decision (documented in the README's "Architecture decisions"
-section): incident classification deterministically selects which
-deterministic tools and which law-corpus tags apply, rather than having the
-LLM decide which tool to call via native function-calling. Local, small,
-quantized models served through Ollama are unreliable at multi-step tool
-selection — and the project brief ranks *correctness above architecture
-purity*. The orchestration is still fully agentic (a stateful multi-step
-graph with branching and a self-correction loop), it is just that "which
-tools does this incident need" is resolved by a cheap deterministic
-classifier instead of an extra, failure-prone LLM round trip.
-
-Each node is a bound method on `AgentRuntime` so the LLM provider and
-retriever are dependency-injected once (see `agent/graph.py`), rather than
-constructed inside the graph — this is what makes the graph trivially
-testable with a `FakeProvider`.
+Tools are picked deterministically from the incident subtype: small local models are
+unreliable at multi-step tool calling.
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 from var_agent.agent.prompts import SYSTEM_PROMPT, build_reasoning_prompt
 from var_agent.agent.state import AgentState
@@ -27,6 +16,12 @@ from var_agent.domain.models import AgentStep, Decision, DraftReasoning, FactBre
 from var_agent.llm.base import LLMProvider, generate_structured
 from var_agent.retrieval.retriever import LawRetriever
 from var_agent.rules.engine import run_deterministic_tools
+
+
+def _required[T](value: T | None, name: str) -> T:
+    if value is None:
+        raise RuntimeError(f"agent state is missing '{name}'")
+    return value
 
 
 def _step(state: AgentState, node: str, summary: str) -> AgentStep:
@@ -39,9 +34,7 @@ class AgentRuntime:
         self.llm = llm
         self.max_revisions = max_revisions
 
-    # -- nodes ------------------------------------------------------------
-
-    def classify_incident(self, state: AgentState) -> dict:
+    def classify_incident(self, state: AgentState) -> dict[str, Any]:
         incident = state["incident"]
         summary = (
             f"category={incident.category.value} subtype={incident.subtype.value} "
@@ -49,7 +42,7 @@ class AgentRuntime:
         )
         return {"trace": state["trace"] + [_step(state, "classify_incident", summary)]}
 
-    def gather_evidence(self, state: AgentState) -> dict:
+    def gather_evidence(self, state: AgentState) -> dict[str, Any]:
         bundle = run_deterministic_tools(state["incident"])
         counts = {
             status.value: len(bundle.by_status(status))
@@ -61,14 +54,14 @@ class AgentRuntime:
             "trace": state["trace"] + [_step(state, "gather_evidence", summary)],
         }
 
-    def retrieve_laws(self, state: AgentState) -> dict:
+    def retrieve_laws(self, state: AgentState) -> dict[str, Any]:
         incident = state["incident"]
         query = f"{incident.subtype.value.replace('_', ' ')}: {incident.description}"
         laws = self.retriever.retrieve(query, top_k=4, tag_filter=incident.subtype.value)
         summary = f"retrieved {len(laws)} law reference(s): {[law.law_id for law in laws]}"
         return {"laws": laws, "trace": state["trace"] + [_step(state, "retrieve_laws", summary)]}
 
-    def reason(self, state: AgentState) -> dict:
+    def reason(self, state: AgentState) -> dict[str, Any]:
         prior_report = state.get("critic_report")
         revision_count = state.get("revision_count", 0)
         critic_feedback = None
@@ -89,8 +82,9 @@ class AgentRuntime:
             "trace": state["trace"] + [_step(state, "reason", summary)],
         }
 
-    def critic(self, state: AgentState) -> dict:
-        report = validate_draft(state["draft"], state["evidence"], state["laws"])
+    def critic(self, state: AgentState) -> dict[str, Any]:
+        draft = _required(state.get("draft"), "draft")
+        report = validate_draft(draft, state["evidence"], state["laws"])
         summary = (
             f"passed={report.passed} issues={len(report.issues)} "
             f"checked_claims={report.checked_claims} checked_laws={report.checked_law_citations}"
@@ -100,9 +94,9 @@ class AgentRuntime:
             "trace": state["trace"] + [_step(state, "critic", summary)],
         }
 
-    def finalize(self, state: AgentState) -> dict:
-        draft = state["draft"]
-        report = state["critic_report"]
+    def finalize(self, state: AgentState) -> dict[str, Any]:
+        draft = _required(state.get("draft"), "draft")
+        report = _required(state.get("critic_report"), "critic_report")
         evidence = state["evidence"]
         laws = state["laws"]
 
@@ -141,10 +135,8 @@ class AgentRuntime:
         )
         return {"final_decision": decision, "trace": trace}
 
-    # -- routing ------------------------------------------------------------
-
     def route_after_critic(self, state: AgentState) -> str:
-        report = state["critic_report"]
+        report = _required(state.get("critic_report"), "critic_report")
         if report.passed:
             return "finalize"
         if state.get("revision_count", 0) >= self.max_revisions:

@@ -25,7 +25,9 @@ def _evidence(status: FactStatus = FactStatus.INFERRED) -> EvidenceBundle:
 
 
 def _laws() -> list[LawReference]:
-    return [LawReference(law_id="law11_offside_offense", law_number="Law 11", title="t", snippet="s")]
+    return [
+        LawReference(law_id="law11_offside_offense", law_number="Law 11", title="t", snippet="s")
+    ]
 
 
 def test_valid_draft_passes():
@@ -47,7 +49,9 @@ def test_unknown_evidence_id_is_blocking():
     draft = DraftReasoning(
         outcome=DecisionOutcome.OVERTURN_DISALLOW_GOAL,
         confidence=0.9,
-        claimed_facts=[ClaimedFact(statement="x", evidence_id="ev_fabricated", status=FactStatus.INFERRED)],
+        claimed_facts=[
+            ClaimedFact(statement="x", evidence_id="ev_fabricated", status=FactStatus.INFERRED)
+        ],
         rationale="x",
     )
     report = validate_draft(draft, _evidence(), _laws())
@@ -59,7 +63,9 @@ def test_status_mismatch_is_blocking():
     draft = DraftReasoning(
         outcome=DecisionOutcome.OVERTURN_DISALLOW_GOAL,
         confidence=0.9,
-        claimed_facts=[ClaimedFact(statement="x", evidence_id="ev_real123456", status=FactStatus.OBSERVED)],
+        claimed_facts=[
+            ClaimedFact(statement="x", evidence_id="ev_real123456", status=FactStatus.OBSERVED)
+        ],
         rationale="x",
     )
     report = validate_draft(draft, _evidence(status=FactStatus.INFERRED), _laws())
@@ -71,7 +77,9 @@ def test_unknown_law_id_is_blocking():
     draft = DraftReasoning(
         outcome=DecisionOutcome.OVERTURN_DISALLOW_GOAL,
         confidence=0.9,
-        claimed_facts=[ClaimedFact(statement="x", evidence_id="ev_real123456", status=FactStatus.INFERRED)],
+        claimed_facts=[
+            ClaimedFact(statement="x", evidence_id="ev_real123456", status=FactStatus.INFERRED)
+        ],
         law_ids_cited=["law_not_retrieved"],
         rationale="x",
     )
@@ -81,14 +89,18 @@ def test_unknown_law_id_is_blocking():
 
 
 def test_decisive_outcome_with_no_claims_is_blocking():
-    draft = DraftReasoning(outcome=DecisionOutcome.OVERTURN_DISALLOW_GOAL, confidence=0.9, rationale="just trust me")
+    draft = DraftReasoning(
+        outcome=DecisionOutcome.OVERTURN_DISALLOW_GOAL, confidence=0.9, rationale="just trust me"
+    )
     report = validate_draft(draft, EvidenceBundle(), [])
     assert not report.passed
     assert any(i.code == "unsupported_decision" for i in report.issues)
 
 
 def test_inconclusive_outcome_with_no_claims_is_allowed():
-    draft = DraftReasoning(outcome=DecisionOutcome.INCONCLUSIVE, confidence=0.2, rationale="not enough evidence")
+    draft = DraftReasoning(
+        outcome=DecisionOutcome.INCONCLUSIVE, confidence=0.2, rationale="not enough evidence"
+    )
     report = validate_draft(draft, EvidenceBundle(), [])
     assert report.passed
 
@@ -97,16 +109,23 @@ def test_low_confidence_decisive_outcome_is_a_warning_not_a_blocker():
     draft = DraftReasoning(
         outcome=DecisionOutcome.OVERTURN_DISALLOW_GOAL,
         confidence=0.3,
-        claimed_facts=[ClaimedFact(statement="x", evidence_id="ev_real123456", status=FactStatus.INFERRED)],
+        claimed_facts=[
+            ClaimedFact(statement="x", evidence_id="ev_real123456", status=FactStatus.INFERRED)
+        ],
         rationale="x",
     )
     report = validate_draft(draft, _evidence(), _laws())
     assert report.passed  # warning only
-    assert any(i.code == "low_confidence_decisive_outcome" and i.severity == "warning" for i in report.issues)
+    assert any(
+        i.code == "low_confidence_decisive_outcome" and i.severity == "warning"
+        for i in report.issues
+    )
 
 
 def test_decision_on_unknown_only_evidence_is_blocking():
-    draft = DraftReasoning(outcome=DecisionOutcome.OVERTURN_DISALLOW_GOAL, confidence=0.9, rationale="guessing")
+    draft = DraftReasoning(
+        outcome=DecisionOutcome.OVERTURN_DISALLOW_GOAL, confidence=0.9, rationale="guessing"
+    )
     unknown_bundle = _evidence(status=FactStatus.UNKNOWN)
     report = validate_draft(draft, unknown_bundle, [])
     assert not report.passed

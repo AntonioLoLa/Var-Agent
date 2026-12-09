@@ -1,16 +1,4 @@
-"""Deterministic rule engine.
-
-This module contains *no LLM calls*. Every function here is pure Python that
-takes an `Incident` and returns `EvidenceItem`s with an explicit `FactStatus`.
-This is the "Python does the math, the LLM does the reasoning" boundary
-described in the project's core principles: offside margins, handball
-checklists and DOGSO criteria are computed deterministically so the LLM never
-has to (and never gets the chance to) hallucinate a distance or a rule count.
-
-Each `evaluate_*` function is intentionally simple and independently unit
-tested — a senior reviewer should be able to read one and audit the football
-logic without touching any agent/LLM code.
-"""
+"""Deterministic evidence tools. No LLM calls: every margin and checklist is computed here."""
 
 from __future__ import annotations
 
@@ -38,12 +26,6 @@ def _missing_signals_evidence(tool: str, missing: set[str]) -> EvidenceItem:
 
 
 def observed_facts_to_evidence(observed_facts: list[ObservedFact]) -> list[EvidenceItem]:
-    """Lift the incident's raw observed facts into the evidence vocabulary.
-
-    This is the only function that turns "incident input" into evidence —
-    it never adds, removes, or reinterprets a fact.
-    """
-
     return [
         EvidenceItem(
             source=EvidenceSource.INCIDENT_INPUT,
@@ -55,16 +37,7 @@ def observed_facts_to_evidence(observed_facts: list[ObservedFact]) -> list[Evide
 
 
 def evaluate_offside(incident: Incident) -> list[EvidenceItem]:
-    """Compute the offside margin from tracking-style signals.
-
-    Expects `signals`:
-      - attacker_x: float — attacking player's x position (0-100 pitch grid)
-      - second_last_defender_x: float — x position of the second-last
-        defending player (usually the last outfield defender)
-      - attack_direction: "increasing" | "decreasing" — whether the
-        attacking team is moving towards x=100 or x=0
-    """
-
+    """Offside margin from `attacker_x`, `second_last_defender_x` and `attack_direction`."""
     required = {"attacker_x", "second_last_defender_x", "attack_direction"}
     missing = required - incident.signals.keys()
     if missing:
@@ -106,21 +79,15 @@ _HANDBALL_UNNATURAL_POSITIONS = {"above_shoulder", "away_from_body", "arm_extend
 
 
 def evaluate_handball(incident: Incident) -> list[EvidenceItem]:
-    """Apply a simplified Law 12 handball checklist.
+    """Simplified Law 12 checklist.
 
-    Expects `signals` (booleans/strings, all optional — missing ones are
-    reported as UNKNOWN rather than assumed):
-      - deliberate: bool — deliberate touch of the ball with hand/arm
-      - hand_position: "natural" | "above_shoulder" | "away_from_body" | "arm_extended_sideways"
-      - ball_to_hand: bool — ball played onto the player's hand from very close range
-      - scored_or_created_chance: bool — offense's hand/arm touch immediately preceded a goal/chance
+    Signals (all optional): `deliberate`, `hand_position`, `ball_to_hand`,
+    `scored_or_created_chance`.
     """
-
     evidence: list[EvidenceItem] = []
     signals = incident.signals
 
-    # Each branch below is dispositive under Law 12 and short-circuits the rest —
-    # this avoids emitting contradictory offense/no-offense evidence for the same touch.
+    # Each offence branch is decisive under Law 12, so stop at the first one.
     if "deliberate" in signals and bool(signals["deliberate"]):
         evidence.append(
             _tool_evidence(
@@ -173,15 +140,11 @@ def evaluate_handball(incident: Incident) -> list[EvidenceItem]:
 
 
 def evaluate_dogso(incident: Incident) -> list[EvidenceItem]:
-    """Denying an Obvious Goal-Scoring Opportunity — the four IFAB criteria.
+    """The four IFAB DOGSO criteria.
 
-    Expects `signals`:
-      - distance_to_goal: float (metres)
-      - distance_to_ball: float (metres, defender to ball at moment of offense)
-      - defenders_between_offense_and_goal: int (excluding the offending player)
-      - direction_of_play_towards_goal: bool
+    Signals: `distance_to_goal`, `distance_to_ball`, `defenders_between_offense_and_goal`,
+    `direction_of_play_towards_goal`.
     """
-
     required = {
         "distance_to_goal",
         "distance_to_ball",
@@ -218,11 +181,7 @@ def evaluate_dogso(incident: Incident) -> list[EvidenceItem]:
 
 
 def evaluate_identity(incident: Incident) -> list[EvidenceItem]:
-    """Expects `signals`: carded_correct_player: bool — whether the player
-    originally cautioned/sent off is the player who actually committed the
-    offense. Straightforward on purpose: mistaken identity is a factual
-    lookup (Law 3), not a judgment call."""
-
+    """Law 3 identity check from `carded_correct_player`."""
     if "carded_correct_player" not in incident.signals:
         return [_missing_signals_evidence("identity_check", {"carded_correct_player"})]
 
@@ -235,9 +194,11 @@ def evaluate_identity(incident: Incident) -> list[EvidenceItem]:
 
 
 def evaluate_serious_foul_play(incident: Incident) -> list[EvidenceItem]:
-    """Expects `signals`: excessive_force: bool, endangers_safety: bool,
-    contact_with_studs_or_high_boot: bool (all optional -> UNKNOWN if absent)."""
+    """Serious foul play checklist.
 
+    Signals (all optional): `excessive_force`, `endangers_safety`,
+    `contact_with_studs_or_high_boot`.
+    """
     keys = ["excessive_force", "endangers_safety", "contact_with_studs_or_high_boot"]
     present = [k for k in keys if k in incident.signals]
     if not present:
@@ -258,7 +219,6 @@ def evaluate_serious_foul_play(incident: Incident) -> list[EvidenceItem]:
     return evidence
 
 
-# Registry: which deterministic tool(s) apply to which incident subtype.
 _SUBTYPE_TOOLS: dict[IncidentSubtype, list[Callable[[Incident], list[EvidenceItem]]]] = {
     IncidentSubtype.OFFSIDE: [evaluate_offside],
     IncidentSubtype.HANDBALL: [evaluate_handball],
@@ -271,14 +231,6 @@ _SUBTYPE_TOOLS: dict[IncidentSubtype, list[Callable[[Incident], list[EvidenceIte
 
 
 def run_deterministic_tools(incident: Incident) -> EvidenceBundle:
-    """Entry point used by the agent's `gather_evidence` node.
-
-    Combines the incident's own observed facts with whatever deterministic
-    calculators apply to its subtype. This is what "the LLM orchestrates
-    tools rather than doing the math" means in practice: by the time the LLM
-    sees anything, all arithmetic/checklist work is already done.
-    """
-
     items = observed_facts_to_evidence(incident.observed_facts)
     for tool in _SUBTYPE_TOOLS.get(incident.subtype, []):
         items.extend(tool(incident))

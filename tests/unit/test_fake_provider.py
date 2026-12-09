@@ -26,7 +26,9 @@ def _offside_evidence(offside: bool) -> EvidenceBundle:
 
 def test_fake_provider_returns_valid_json_schema(offside_incident):
     evidence = _offside_evidence(offside=True)
-    laws = [LawReference(law_id="law11_offside_offense", law_number="Law 11", title="t", snippet="s")]
+    laws = [
+        LawReference(law_id="law11_offside_offense", law_number="Law 11", title="t", snippet="s")
+    ]
     prompt = build_reasoning_prompt(offside_incident, evidence, laws)
 
     raw = FakeProvider().complete_json(SYSTEM_PROMPT, prompt)

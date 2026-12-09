@@ -34,23 +34,40 @@ def test_random_baseline_is_seed_deterministic():
 def test_rule_only_baseline_gets_the_clear_offside_case_right():
     cases = {c.case_id: c for c in load_eval_dataset()}
     case = cases["off_disallow_goal"]
-    assert rule_only_baseline(case.incident) == DecisionOutcome.OVERTURN_DISALLOW_GOAL == case.expected_outcome
+    assert (
+        rule_only_baseline(case.incident)
+        == DecisionOutcome.OVERTURN_DISALLOW_GOAL
+        == case.expected_outcome
+    )
 
 
 def test_rule_only_baseline_respects_conservative_inconclusive_case():
     cases = {c.case_id: c for c in load_eval_dataset()}
     case = cases["sfp_inconclusive_no_signal"]
-    assert rule_only_baseline(case.incident) == DecisionOutcome.INCONCLUSIVE == case.expected_outcome
+    assert (
+        rule_only_baseline(case.incident) == DecisionOutcome.INCONCLUSIVE == case.expected_outcome
+    )
 
 
 def test_score_computes_accuracy():
     incident = Incident(
-        match_minute=1, category=IncidentCategory.GOAL, description="d", on_field_decision="goal awarded"
+        match_minute=1,
+        category=IncidentCategory.GOAL,
+        description="d",
+        on_field_decision="goal awarded",
     )
     cases = [
-        EvalCase(case_id="a", incident=incident, expected_outcome=DecisionOutcome.CONFIRM_ORIGINAL_DECISION),
+        EvalCase(
+            case_id="a",
+            incident=incident,
+            expected_outcome=DecisionOutcome.CONFIRM_ORIGINAL_DECISION,
+        ),
         EvalCase(case_id="b", incident=incident, expected_outcome=DecisionOutcome.INCONCLUSIVE),
     ]
-    result = score(cases, "test", [DecisionOutcome.CONFIRM_ORIGINAL_DECISION, DecisionOutcome.CONFIRM_ORIGINAL_DECISION])
+    result = score(
+        cases,
+        "test",
+        [DecisionOutcome.CONFIRM_ORIGINAL_DECISION, DecisionOutcome.CONFIRM_ORIGINAL_DECISION],
+    )
     assert result.correct == 1
     assert result.accuracy == 0.5

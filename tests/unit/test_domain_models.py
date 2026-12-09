@@ -41,6 +41,5 @@ def test_decision_requires_confidence_between_0_and_1():
 
 
 def test_fact_status_enum_values_are_stable():
-    # Regression guard: these values are persisted to SQLite and referenced by
-    # the critic's status-mismatch check — renaming one silently breaks both.
+    # Persisted in SQLite and compared by the critic: renaming one breaks both.
     assert {s.value for s in FactStatus} == {"observed", "inferred", "unknown"}

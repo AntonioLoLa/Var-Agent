@@ -1,16 +1,8 @@
-"""Core Pydantic v2 domain models.
-
-These models are the contract between every layer of the system: the API,
-the deterministic rule engine, the retriever, the LangGraph agent, and the
-critic all speak this vocabulary. Keeping it in one module (rather than
-scattering ad-hoc dicts through the codebase) is what lets the critic verify
-"every claim traces back to an evidence id" mechanically instead of by prompt
-convention alone.
-"""
+"""Pydantic models shared by every layer."""
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from pydantic import BaseModel, Field, field_validator
@@ -30,17 +22,11 @@ def _new_id(prefix: str) -> str:
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
-
-
-# --------------------------------------------------------------------------
-# Incident input
-# --------------------------------------------------------------------------
+    return datetime.now(UTC)
 
 
 class PitchLocation(BaseModel):
-    """Pitch coordinates in a normalized 0-100 x 0-100 grid (own goal line to
-    opponent goal line), matching common tracking-data conventions."""
+    """Normalised 0-100 pitch grid."""
 
     x: float = Field(ge=0, le=100, description="0 = own goal line, 100 = opponent goal line")
     y: float = Field(ge=0, le=100, description="0 = left touchline, 100 = right touchline")
@@ -56,11 +42,7 @@ class PlayerInvolvement(BaseModel):
 
 
 class ObservedFact(BaseModel):
-    """A single fact taken as ground truth from the incident input.
-
-    This is the only place where "facts" enter the system from outside the
-    deterministic tools — the LLM never adds to this list, it only reads it.
-    """
+    """Ground-truth fact from the incident input. The LLM only reads these."""
 
     key: str = Field(description="Short machine-friendly identifier, e.g. 'contact_point'")
     value: str
@@ -68,8 +50,6 @@ class ObservedFact(BaseModel):
 
 
 class Incident(BaseModel):
-    """The structured input handed to the agent — the equivalent of the
-    referee's on-field account plus available tracking/camera data."""
 
     incident_id: str = Field(default_factory=lambda: _new_id("incident"))
     match_minute: int = Field(ge=0, le=130)
@@ -96,13 +76,7 @@ class Incident(BaseModel):
         return v
 
 
-# --------------------------------------------------------------------------
-# Evidence & law grounding
-# --------------------------------------------------------------------------
-
-
 class LawReference(BaseModel):
-    """A citation into the IFAB Laws of the Game knowledge base."""
 
     law_id: str = Field(description="Stable id, e.g. 'law11_offside_definition'")
     law_number: str = Field(description="e.g. 'Law 11'")
@@ -112,9 +86,6 @@ class LawReference(BaseModel):
 
 
 class EvidenceItem(BaseModel):
-    """One atomic piece of evidence, always traceable to a source and tagged
-    with its epistemic status. The final decision's `evidence_used` list is
-    built exclusively from these — never from free text the LLM invents."""
 
     evidence_id: str = Field(default_factory=lambda: _new_id("ev"))
     source: EvidenceSource
@@ -125,7 +96,6 @@ class EvidenceItem(BaseModel):
 
 
 class EvidenceBundle(BaseModel):
-    """Everything gathered for one incident before reasoning starts."""
 
     items: list[EvidenceItem] = Field(default_factory=list)
 
@@ -136,13 +106,7 @@ class EvidenceBundle(BaseModel):
         return {e.evidence_id for e in self.items}
 
 
-# --------------------------------------------------------------------------
-# Reasoning trace (agent observability)
-# --------------------------------------------------------------------------
-
-
 class AgentStep(BaseModel):
-    """One node execution in the LangGraph run — the visible agent trace."""
 
     step: int
     node: str
@@ -150,15 +114,8 @@ class AgentStep(BaseModel):
     timestamp: datetime = Field(default_factory=_utcnow)
 
 
-# --------------------------------------------------------------------------
-# Draft reasoning produced by the LLM (structured output, pre-critic)
-# --------------------------------------------------------------------------
-
-
 class ClaimedFact(BaseModel):
-    """A single factual claim the LLM makes in its reasoning, along with the
-    evidence id it says supports it. The critic checks this id actually
-    exists and actually supports the status claimed."""
+    """A claim made by the LLM, tied to the evidence id that supports it."""
 
     statement: str
     evidence_id: str
@@ -166,28 +123,23 @@ class ClaimedFact(BaseModel):
 
 
 class DraftReasoning(BaseModel):
-    """Structured output requested from the LLM at the `reason` node.
-
-    Constrained on purpose: the LLM cannot free-associate, it must fill in
-    this schema, citing evidence ids and law ids it was given.
-    """
+    """Structured output of the `reason` node."""
 
     outcome: DecisionOutcome
     confidence: float = Field(ge=0.0, le=1.0)
     claimed_facts: list[ClaimedFact] = Field(default_factory=list)
     law_ids_cited: list[str] = Field(default_factory=list)
-    rationale: str = Field(description="Free-text explanation, must only reference cited facts/laws")
-
-
-# --------------------------------------------------------------------------
-# Critic
-# --------------------------------------------------------------------------
+    rationale: str = Field(
+        description="Free-text explanation, must only reference cited facts/laws"
+    )
 
 
 class CriticIssue(BaseModel):
     code: str = Field(description="Machine-readable issue code, e.g. 'unsupported_claim'")
     message: str
-    severity: str = Field(default="error", description="'error' blocks finalization, 'warning' does not")
+    severity: str = Field(
+        default="error", description="'error' blocks finalization, 'warning' does not"
+    )
 
 
 class CriticReport(BaseModel):
@@ -201,11 +153,6 @@ class CriticReport(BaseModel):
         return any(i.severity == "error" for i in self.issues)
 
 
-# --------------------------------------------------------------------------
-# Final decision (API output)
-# --------------------------------------------------------------------------
-
-
 class FactBreakdown(BaseModel):
     observed: list[str] = Field(default_factory=list)
     inferred: list[str] = Field(default_factory=list)
@@ -213,7 +160,6 @@ class FactBreakdown(BaseModel):
 
 
 class Decision(BaseModel):
-    """The final, verified VAR recommendation returned to the caller."""
 
     decision_id: str = Field(default_factory=lambda: _new_id("decision"))
     incident_id: str

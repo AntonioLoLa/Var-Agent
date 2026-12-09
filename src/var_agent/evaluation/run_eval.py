@@ -1,14 +1,3 @@
-"""Evaluation harness entry point.
-
-Runs three zero-LLM baselines plus the full VAR Agent (whatever LLM provider
-is configured, with automatic fallback to `FakeProvider` if Ollama is
-unreachable — see `llm/factory.py`) over the synthetic dataset in
-`data/eval/cases.jsonl`, and prints an accuracy comparison table.
-
-This directly satisfies the project's "evaluation can be run locally" and
-"baselines can be compared" requirements without any external eval platform.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -26,7 +15,9 @@ from var_agent.llm.factory import build_llm_provider
 from var_agent.retrieval.retriever import LawRetriever
 
 
-def run_evaluation(dataset_path: Path | None = None, include_agent: bool = True) -> list[EvalResult]:
+def run_evaluation(
+    dataset_path: Path | None = None, include_agent: bool = True
+) -> list[EvalResult]:
     cases: list[EvalCase] = load_eval_dataset(dataset_path)
     if not cases:
         raise ValueError("Evaluation dataset is empty")
@@ -40,7 +31,11 @@ def run_evaluation(dataset_path: Path | None = None, include_agent: bool = True)
     results.append(score(cases, "baseline/random", [rand(c.incident) for c in cases]))
 
     results.append(
-        score(cases, "baseline/rule_only (no LLM/RAG/critic)", [rule_only_baseline(c.incident) for c in cases])
+        score(
+            cases,
+            "baseline/rule_only (no LLM/RAG/critic)",
+            [rule_only_baseline(c.incident) for c in cases],
+        )
     )
 
     if include_agent:
@@ -48,7 +43,8 @@ def run_evaluation(dataset_path: Path | None = None, include_agent: bool = True)
         retriever = LawRetriever(model_name=settings.embedding_model)
         llm = build_llm_provider(settings)
         decisions = [
-            run_agent(c.incident, retriever, llm, max_revisions=settings.max_revisions) for c in cases
+            run_agent(c.incident, retriever, llm, max_revisions=settings.max_revisions)
+            for c in cases
         ]
         results.append(
             score(
