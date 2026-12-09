@@ -27,38 +27,28 @@ reviewed the way a senior AI Engineer hiring panel would look at it.
 
 ## Quickstart
 
+Requires Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+make setup   # virtualenv + pinned dependencies (CPU-only PyTorch)
 
-# Optional but recommended — real local LLM reasoning via Ollama:
-#   1. install Ollama: https://ollama.com
-#   2. ollama pull llama3.2:3b
-# If Ollama isn't running, the app automatically falls back to a deterministic
-# offline stub (FakeProvider) — everything still works end-to-end.
+# Optional: real local LLM reasoning via Ollama (https://ollama.com)
+ollama pull llama3.2:3b
+# Without it the app falls back to a deterministic offline stub (FakeProvider).
 
-var-agent serve
+make serve
 # → API:      http://localhost:8000/api
 # → Frontend: http://localhost:8000
 # → Docs:     http://localhost:8000/docs
 ```
 
-Analyze one incident from the CLI:
+Other commands (`make help` lists them all):
 
 ```bash
-var-agent analyze examples/sample_incident.json   # or write your own Incident JSON file
-```
-
-Run the evaluation harness (agent vs. three baselines):
-
-```bash
-var-agent eval
-```
-
-Run the tests (fully offline — no Ollama, no network, no GPU required):
-
-```bash
-pytest
+make analyze   # run the agent on examples/sample_incident.json
+make eval      # agent vs. three baselines
+make test      # fully offline: no Ollama, no network, no GPU
+make lint      # ruff + black + mypy --strict
 ```
 
 ## Architecture
