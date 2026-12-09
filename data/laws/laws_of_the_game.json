@@ -1,0 +1,107 @@
+[
+  {
+    "law_id": "law11_offside_position",
+    "law_number": "Law 11",
+    "title": "Offside — offside position",
+    "tags": ["offside"],
+    "text": "A player is in an offside position if any part of the head, body or feet is nearer to the opponents' goal line than both the ball and the second-last opponent, at the moment the ball is played by a teammate. Being in an offside position is not, by itself, an offense."
+  },
+  {
+    "law_id": "law11_offside_offense",
+    "law_number": "Law 11",
+    "title": "Offside — when it becomes an offense",
+    "tags": ["offside"],
+    "text": "A player in an offside position is only penalized on becoming involved in active play by interfering with play, interfering with an opponent, or gaining an advantage from that position, for example by playing a ball that rebounds off a post, crossbar or opponent."
+  },
+  {
+    "law_id": "law11_offside_var",
+    "law_number": "Law 11",
+    "title": "Offside — VAR review scope",
+    "tags": ["offside"],
+    "text": "Offside is reviewable by VAR only when it leads directly to a goal or a goal-cancelling situation. The video assistant referee uses calibrated lines derived from the second-last defender and the attacker to determine the offside line at the moment the ball was played."
+  },
+  {
+    "law_id": "law12_handball_deliberate",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — deliberate handball",
+    "tags": ["handball"],
+    "text": "It is an offense if a player deliberately touches the ball with their hand or arm, for example by moving the hand/arm towards the ball. Deliberate handball is penalized regardless of the outcome of the touch."
+  },
+  {
+    "law_id": "law12_handball_silhouette",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — handball and body silhouette",
+    "tags": ["handball"],
+    "text": "It is an offense if a player's hand/arm makes their body unnaturally bigger, for example when the hand/arm position is not a consequence of the player's movement in that specific situation, even if the contact is not deliberate. An arm raised above shoulder height is almost always considered to make the body unnaturally bigger unless a player deliberately plays the ball, which then touches their hand/arm."
+  },
+  {
+    "law_id": "law12_handball_goal",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — handball immediately before a goal or chance",
+    "tags": ["handball"],
+    "text": "It is an offense if a player scores in the opponents' goal directly from their hand/arm, even accidentally, including by a goalkeeper, or immediately after the ball has touched their hand/arm, even if accidentally, and even if the touch was not itself judged an offense."
+  },
+  {
+    "law_id": "law12_handball_exceptions",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — handball exceptions",
+    "tags": ["handball"],
+    "text": "It is not usually an offense if the ball touches a player's hand/arm directly from the player's own head or body, or the head or body of another player who is close, or directly from a deliberate play by another player who is close, and the player's hand/arm is not making their body unnaturally bigger."
+  },
+  {
+    "law_id": "law12_dogso",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — denying an obvious goal-scoring opportunity (DOGSO)",
+    "tags": ["denying_obvious_goalscoring_opportunity", "dogso"],
+    "text": "A player who commits an offense against an opponent, denying an obvious goal-scoring opportunity, is sent off if the offense is a foul or handball offense punishable by a free kick or penalty kick. Factors considered include the distance between the offense and the goal, the general direction of play, the likelihood of keeping or gaining control of the ball, and the location and number of defenders."
+  },
+  {
+    "law_id": "law12_serious_foul_play",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — serious foul play",
+    "tags": ["serious_foul_play"],
+    "text": "A tackle or challenge that endangers the safety of an opponent or is made with excessive force or brutality must be sanctioned as serious foul play and results in a direct free kick or penalty kick and a red card. Using excessive force means a player has far exceeded the necessary use of force and is in danger of injuring their opponent."
+  },
+  {
+    "law_id": "law12_violent_conduct",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — violent conduct",
+    "tags": ["violent_conduct"],
+    "text": "Violent conduct is when a player uses or attempts to use excessive force or brutality against an opponent, teammate, official, spectator or any other person, regardless of whether contact is made, and is not challenging for the ball. It also applies to a player who deliberately strikes an opponent or any other person on the head or face with the hand or arm, unless the force used is negligible."
+  },
+  {
+    "law_id": "law3_mistaken_identity",
+    "law_number": "Law 3",
+    "title": "The players — mistaken identity",
+    "tags": ["identity_mistake"],
+    "text": "If the referee cautions or sends off a player because of a case of mistaken identity, the referee must rescind the card shown to the wrong player once the mistake is realized. The correct player, if identifiable, is then sanctioned for the original offense."
+  },
+  {
+    "law_id": "law5_var_protocol_scope",
+    "law_number": "Law 5",
+    "title": "The referee — Video Assistant Referee (VAR) protocol scope",
+    "tags": ["dogso", "handball", "offside", "identity_mistake", "serious_foul_play", "violent_conduct"],
+    "text": "The VAR only reviews four categories of match-changing situations: goals and offenses leading up to a goal, penalty decisions and offenses leading up to a penalty, direct red card incidents, and cases of mistaken identity. The threshold for VAR intervention is a 'clear and obvious error' or a 'serious missed incident'."
+  },
+  {
+    "law_id": "law5_var_review_process",
+    "law_number": "Law 5",
+    "title": "The referee — VAR review process",
+    "tags": ["dogso", "handball", "offside", "identity_mistake", "serious_foul_play", "violent_conduct"],
+    "text": "The referee makes the final decision, either accepting the information from the VAR or reviewing the video footage personally (an 'on-field review') before making a decision. The original decision is changed only if the video evidence shows a clear and obvious error."
+  },
+  {
+    "law_id": "law14_penalty_kick_offense",
+    "law_number": "Law 14",
+    "title": "The penalty kick — awarding offense",
+    "tags": ["penalty_decision", "foul_challenge"],
+    "text": "A penalty kick is awarded when a direct free kick offense is committed by a player inside their own penalty area, or when a player commits an offense outside the penalty area but the offense occurs while the ball is in play inside their penalty area."
+  },
+  {
+    "law_id": "law12_direct_free_kick_offenses",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — direct free kick offenses",
+    "tags": ["foul_challenge", "penalty_decision"],
+    "text": "A direct free kick is awarded if a player commits any of the following against an opponent in a manner considered by the referee to be careless, reckless or using excessive force: kicks, trips, jumps at, charges, strikes, pushes, or tackles/challenges the opponent to gain possession of the ball, making contact with the opponent before touching the ball."
+  }
+]
