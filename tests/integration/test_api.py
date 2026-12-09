@@ -78,3 +78,30 @@ def test_invalid_incident_payload_returns_422(client: TestClient):
         "/api/incidents/analyze", json={"description": "missing required fields"}
     )
     assert response.status_code == 422
+
+
+def test_responses_carry_the_trace_id(client: TestClient):
+    response = client.get("/api/incidents")
+    assert len(response.headers["X-Trace-Id"]) == 32
+
+
+def test_examples_are_the_labelled_eval_cases(client: TestClient):
+    examples = client.get("/api/examples").json()
+    assert len(examples) >= 50
+    assert {"case_id", "split", "tags", "expected_outcome", "incident"} <= examples[0].keys()
+
+
+def test_latest_eval_report_round_trip(client: TestClient, tmp_path, monkeypatch, retriever):
+    from var_agent.config import Settings
+    from var_agent.evaluation import run_eval
+
+    monkeypatch.setattr(run_eval, "RESULTS_DIR", tmp_path)
+    assert client.get("/api/eval/latest?split=dev").status_code == 404
+
+    run = run_eval.run_evaluation(
+        split="dev", models=["fake"], settings=Settings(llm_provider="fake"), retriever=retriever
+    )
+    run_eval.save_run(run, tmp_path)
+    report = client.get("/api/eval/latest?split=dev").json()
+    assert [s["method"] for s in report["summaries"]][-1] == "agent/fake"
+    assert len(report["cases"]["agent/fake"]) == report["summaries"][0]["n"]
