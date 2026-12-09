@@ -9,6 +9,7 @@ from var_agent.agent.graph import run_agent
 from var_agent.config import get_settings
 from var_agent.domain.models import Incident
 from var_agent.llm.factory import build_llm_provider
+from var_agent.observability import configure_observability
 from var_agent.retrieval.retriever import LawRetriever
 
 app = typer.Typer(help="VAR Agent — local-first AI VAR decision system.")
@@ -20,6 +21,7 @@ def analyze(
 ) -> None:
     """Run the full agent on one incident and print the resulting Decision as JSON."""
     settings = get_settings()
+    configure_observability(settings, service_name="var-agent-cli")
     incident = Incident.model_validate_json(incident_file.read_text(encoding="utf-8"))
     retriever = LawRetriever(model_name=settings.embedding_model)
     llm = build_llm_provider(settings)
@@ -39,6 +41,7 @@ def eval(
     from var_agent.evaluation.run_eval import render_markdown, run_evaluation, save_run
 
     settings = get_settings()
+    configure_observability(settings, service_name="var-agent-eval")
     default_model = "fake" if settings.llm_provider == "fake" else settings.ollama_model
     model_list = [m.strip() for m in models.split(",") if m.strip()] or [default_model]
     run = run_evaluation(split=None if split == "all" else split, models=model_list)

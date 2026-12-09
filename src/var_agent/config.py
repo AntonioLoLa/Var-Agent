@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +28,13 @@ class Settings(BaseSettings):
 
     max_revisions: int = 2
     retrieval_top_k: int = 4
+
+    log_level: str = "INFO"
+    # Standard OpenTelemetry variable names, without the VAR_AGENT_ prefix.
+    otel_exporter_otlp_endpoint: str = Field(
+        default="", validation_alias="OTEL_EXPORTER_OTLP_ENDPOINT"
+    )
+    otel_service_name: str = Field(default="var-agent", validation_alias="OTEL_SERVICE_NAME")
 
 
 @lru_cache
