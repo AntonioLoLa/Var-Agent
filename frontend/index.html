@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VAR Agent</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>VAR Agent</h1>
+    <p class="subtitle">Local-first, agentic, RAG-grounded football VAR decisions</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>1. Submit an incident</h2>
+      <div class="preset-row">
+        <label for="preset">Load a sample incident:</label>
+        <select id="preset"></select>
+        <button id="load-preset" type="button">Load</button>
+      </div>
+      <textarea id="incident-json" rows="16" spellcheck="false"></textarea>
+      <div class="actions">
+        <button id="analyze" type="button">Analyze incident</button>
+        <span id="status"></span>
+      </div>
+    </section>
+
+    <section class="panel" id="result-panel" hidden>
+      <h2>2. VAR recommendation</h2>
+      <div id="outcome-card" class="outcome-card">
+        <div class="outcome-headline">
+          <span id="outcome-value" class="outcome-value">—</span>
+          <span id="confidence-badge" class="badge">confidence —</span>
+        </div>
+        <p id="rationale" class="rationale"></p>
+      </div>
+
+      <div class="grid">
+        <div>
+          <h3>Fact breakdown</h3>
+          <div class="fact-group">
+            <h4>Observed</h4>
+            <ul id="facts-observed" class="fact-list observed"></ul>
+          </div>
+          <div class="fact-group">
+            <h4>Inferred</h4>
+            <ul id="facts-inferred" class="fact-list inferred"></ul>
+          </div>
+          <div class="fact-group">
+            <h4>Unknown</h4>
+            <ul id="facts-unknown" class="fact-list unknown"></ul>
+          </div>
+        </div>
+
+        <div>
+          <h3>Law references cited</h3>
+          <ul id="law-refs" class="law-list"></ul>
+
+          <h3>Critic report</h3>
+          <div id="critic-report" class="critic-report"></div>
+        </div>
+      </div>
+
+      <h3>Agent trace</h3>
+      <ol id="trace" class="trace"></ol>
+    </section>
+
+    <section class="panel" id="history-panel">
+      <h2>Recent decisions</h2>
+      <button id="refresh-history" type="button">Refresh</button>
+      <table id="history-table">
+        <thead>
+          <tr><th>Outcome</th><th>Confidence</th><th>Critic passed</th><th>Created</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
