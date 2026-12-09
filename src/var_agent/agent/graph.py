@@ -40,7 +40,9 @@ def build_graph(retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 
     return graph.compile()
 
 
-def run_agent(incident: Incident, retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 2) -> Decision:
+def run_agent(
+    incident: Incident, retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 2
+) -> Decision:
     compiled = build_graph(retriever, llm, max_revisions=max_revisions)
     result = compiled.invoke(initial_state(incident))
     decision = result["final_decision"]

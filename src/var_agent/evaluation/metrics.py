@@ -53,5 +53,7 @@ def format_report(results: list[EvalResult]) -> str:
     for r in results:
         conf = f"{r.avg_confidence:.2f}" if r.avg_confidence is not None else "-"
         cpr = f"{r.critic_pass_rate:.2f}" if r.critic_pass_rate is not None else "-"
-        lines.append(f"{r.method:<28} {r.accuracy:>10.2%} {f'{r.correct}/{r.n}':>10} {conf:>10} {cpr:>12}")
+        lines.append(
+            f"{r.method:<28} {r.accuracy:>10.2%} {f'{r.correct}/{r.n}':>10} {conf:>10} {cpr:>12}"
+        )
     return "\n".join(lines)

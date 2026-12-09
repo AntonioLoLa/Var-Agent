@@ -129,13 +129,17 @@ class DraftReasoning(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0)
     claimed_facts: list[ClaimedFact] = Field(default_factory=list)
     law_ids_cited: list[str] = Field(default_factory=list)
-    rationale: str = Field(description="Free-text explanation, must only reference cited facts/laws")
+    rationale: str = Field(
+        description="Free-text explanation, must only reference cited facts/laws"
+    )
 
 
 class CriticIssue(BaseModel):
     code: str = Field(description="Machine-readable issue code, e.g. 'unsupported_claim'")
     message: str
-    severity: str = Field(default="error", description="'error' blocks finalization, 'warning' does not")
+    severity: str = Field(
+        default="error", description="'error' blocks finalization, 'warning' does not"
+    )
 
 
 class CriticReport(BaseModel):

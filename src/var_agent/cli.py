@@ -15,7 +15,9 @@ app = typer.Typer(help="VAR Agent — local-first AI VAR decision system.")
 
 
 @app.command()
-def analyze(incident_file: Path = typer.Argument(..., help="Path to a JSON file with a structured Incident")) -> None:
+def analyze(
+    incident_file: Path = typer.Argument(..., help="Path to a JSON file with a structured Incident")
+) -> None:
     """Run the full agent on one incident and print the resulting Decision as JSON."""
 
     settings = get_settings()

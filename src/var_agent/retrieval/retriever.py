@@ -9,14 +9,20 @@ from var_agent.rules.laws_catalog import LawEntry, load_laws
 
 
 class LawRetriever:
-    def __init__(self, embedder: Embedder | None = None, model_name: str = "sentence-transformers/all-MiniLM-L6-v2"):
+    def __init__(
+        self,
+        embedder: Embedder | None = None,
+        model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
+    ):
         self._laws: list[LawEntry] = load_laws()
         self._embedder: Embedder = embedder or build_embedder(model_name)
         corpus = [f"{law.title}. {law.text}" for law in self._laws]
         self._vectors = self._embedder.embed(corpus)
         self._index: VectorIndex = build_index(self._vectors)
 
-    def retrieve(self, query: str, top_k: int = 4, tag_filter: str | None = None) -> list[LawReference]:
+    def retrieve(
+        self, query: str, top_k: int = 4, tag_filter: str | None = None
+    ) -> list[LawReference]:
         """`tag_filter` restricts candidates to laws tagged with the incident subtype."""
 
         query_vector = self._embedder.embed([query])[0]

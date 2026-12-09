@@ -27,7 +27,9 @@ def analyze_incident(
 
 
 @router.get("", response_model=list[DecisionSummary])
-def list_recent_decisions(session_factory: SessionFactoryDep, limit: int = 50) -> list[DecisionSummary]:
+def list_recent_decisions(
+    session_factory: SessionFactoryDep, limit: int = 50
+) -> list[DecisionSummary]:
     with session_scope(session_factory) as session:
         records = list_decisions(session, limit=limit)
         return [

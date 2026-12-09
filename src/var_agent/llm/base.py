@@ -11,8 +11,7 @@ T = TypeVar("T", bound=BaseModel)
 
 class LLMProvider(Protocol):
 
-    def complete_json(self, system_prompt: str, user_prompt: str) -> str:
-        ...
+    def complete_json(self, system_prompt: str, user_prompt: str) -> str: ...
 
 
 class StructuredGenerationError(RuntimeError):

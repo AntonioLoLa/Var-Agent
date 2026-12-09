@@ -48,7 +48,9 @@ class OllamaProvider:
             return OllamaStatus(server_up=False, model_available=False)
 
         available = [m.get("name", "") for m in response.json().get("models", [])]
-        return OllamaStatus(server_up=True, model_available=self._model in available, available_models=available)
+        return OllamaStatus(
+            server_up=True, model_available=self._model in available, available_models=available
+        )
 
     def is_reachable(self) -> bool:
 

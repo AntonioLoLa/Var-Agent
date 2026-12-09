@@ -43,7 +43,11 @@ class FakeProvider:
         header = _parse_header(user_prompt)
         evidence = _parse_evidence(user_prompt)
         law_ids = _parse_laws(user_prompt)
-        category = IncidentCategory(header["category"]) if header.get("category") else IncidentCategory.GOAL
+        category = (
+            IncidentCategory(header["category"])
+            if header.get("category")
+            else IncidentCategory.GOAL
+        )
 
         non_unknown_summaries = [e["summary"] for e in evidence if e["status"] != "unknown"]
         outcome, confidence = heuristic_outcome(non_unknown_summaries, category)

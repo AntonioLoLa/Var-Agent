@@ -35,7 +35,14 @@ def test_agent_produces_a_full_trace(retriever: LawRetriever):
     case = CASES["off_disallow_goal"]
     decision = run_agent(case.incident, retriever, FakeProvider())
     node_names = [step.node for step in decision.trace]
-    assert node_names == ["classify_incident", "gather_evidence", "retrieve_laws", "reason", "critic", "finalize"]
+    assert node_names == [
+        "classify_incident",
+        "gather_evidence",
+        "retrieve_laws",
+        "reason",
+        "critic",
+        "finalize",
+    ]
 
 
 def test_agent_grounds_every_evidence_item_used_in_decision(retriever: LawRetriever):

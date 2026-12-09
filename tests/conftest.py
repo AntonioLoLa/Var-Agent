@@ -21,5 +21,9 @@ def offside_incident() -> Incident:
         subtype=IncidentSubtype.OFFSIDE,
         description="Striker runs through and scores from a defence-splitting pass.",
         on_field_decision="goal awarded",
-        signals={"attacker_x": 87.5, "second_last_defender_x": 85.0, "attack_direction": "increasing"},
+        signals={
+            "attacker_x": 87.5,
+            "second_last_defender_x": 85.0,
+            "attack_direction": "increasing",
+        },
     )
