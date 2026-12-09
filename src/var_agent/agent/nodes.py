@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from var_agent.agent.prompts import SYSTEM_PROMPT, build_reasoning_prompt
+from var_agent.agent.prompts import SYSTEM_PROMPT, build_reasoning_prompt, draft_json_schema
 from var_agent.agent.state import AgentState
 from var_agent.critic.validator import format_feedback, validate_draft
 from var_agent.domain.enums import DecisionOutcome, FactStatus
@@ -78,7 +78,12 @@ class AgentRuntime:
         prompt = build_reasoning_prompt(
             state["incident"], state["evidence"], state["laws"], critic_feedback
         )
-        draft = generate_structured(self.llm, SYSTEM_PROMPT, prompt, DraftReasoning)
+        json_schema = draft_json_schema(
+            state["incident"].category, state["evidence"], state["laws"]
+        )
+        draft = generate_structured(
+            self.llm, SYSTEM_PROMPT, prompt, DraftReasoning, json_schema=json_schema
+        )
         summary = f"draft outcome={draft.outcome.value} confidence={draft.confidence:.2f}"
         if critic_feedback:
             summary = f"[revision {revision_count}] {summary}"
@@ -90,7 +95,9 @@ class AgentRuntime:
 
     def critic(self, state: AgentState) -> dict[str, Any]:
         draft = _required(state.get("draft"), "draft")
-        report = validate_draft(draft, state["evidence"], state["laws"])
+        report = validate_draft(
+            draft, state["evidence"], state["laws"], category=state["incident"].category
+        )
         summary = (
             f"passed={report.passed} issues={len(report.issues)} "
             f"checked_claims={report.checked_claims} checked_laws={report.checked_law_citations}"
