@@ -1,5 +1,11 @@
 # VAR Agent
 
+[![CI](https://github.com/AntonioLoLa/Var-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/AntonioLoLa/Var-Agent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)
+[![Vue 3](https://img.shields.io/badge/vue-3-42b883.svg)](frontend/package.json)
+[![LLM: local Ollama](https://img.shields.io/badge/LLM-local%20Ollama-black.svg)](docs/adr/0004-local-first.md)
+
 An AI-powered football VAR (Video Assistant Referee) decision system. You feed it a
 structured match incident; it classifies the incident, gathers evidence with
 deterministic Python tools, retrieves the relevant IFAB Laws of the Game with local
@@ -17,6 +23,13 @@ Incident (JSON) → classify → gather evidence (Python) → retrieve laws (RAG
                                                           ↑___________________|
                                                      (loop on failed verification)
 ```
+
+**On the held-out test set the agent (`qwen2.5:7b`, local) scores 74-77% against 43% for the
+same deterministic tools without an LLM, and never overturned a correct call in the latest
+run.** How it gets there, and where it fails, is below and in the
+[architecture decision records](docs/adr/).
+
+![A clear offside reviewed end to end](docs/img/ui-analyze.png)
 
 ## Why this exists
 
@@ -220,8 +233,6 @@ to the api service, so the browser sees one origin. The API types are generated 
   wrong-overturn charts against the baselines, accuracy by case tag, all metrics, and the
   misses of each method.
 
-![Analyze](docs/img/ui-analyze.png)
-
 ![Evaluation](docs/img/ui-evaluation.png)
 
 ### Evaluation
@@ -334,10 +345,18 @@ paid services anywhere in this project.
   as onside) and is **overconfident** (mean confidence 0.92-0.97 at 74-77% accuracy). Next steps:
   a critic check that the outcome agrees with decisive tool verdicts, and calibrating
   confidence on dev instead of trusting the model's number.
+- **Not deterministic.** Temperature 0 does not make Ollama deterministic on a GPU: two test
+  runs with the same prompt, data and model differed on 5 of 35 cases (77% vs 74%). The
+  same clear offside can occasionally come back as "confirm" with confidence 1.0; the critic
+  passes it because the draft is grounded, just wrong.
 - `llama3.2:3b` does not hold the procedure: it is listed to show the effect of model
   size, not as a usable configuration.
 
 ## Engineering decisions worth calling out
+
+The main ones have their own records in [`docs/adr/`](docs/adr/): one LLM step in a fixed
+graph, a deterministic critic, constrained decoding, local-first, the evaluation protocol,
+observability, and the typed frontend. Smaller ones:
 
 - **TypedDict for LangGraph state, Pydantic for its contents** — LangGraph merges
   dict updates natively; the values inside are still fully validated domain objects.
