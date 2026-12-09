@@ -1,0 +1,56 @@
+"""Command-line entry point (`var-agent ...` after `pip install -e .`).
+
+Thin wrapper around the same building blocks the API uses — no logic lives
+here beyond argument parsing and printing.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import typer
+
+from var_agent.agent.graph import run_agent
+from var_agent.config import get_settings
+from var_agent.domain.models import Incident
+from var_agent.llm.factory import build_llm_provider
+from var_agent.retrieval.retriever import LawRetriever
+
+app = typer.Typer(help="VAR Agent — local-first AI VAR decision system.")
+
+
+@app.command()
+def analyze(incident_file: Path = typer.Argument(..., help="Path to a JSON file with a structured Incident")) -> None:
+    """Run the full agent on one incident and print the resulting Decision as JSON."""
+
+    settings = get_settings()
+    incident = Incident.model_validate_json(incident_file.read_text(encoding="utf-8"))
+    retriever = LawRetriever(model_name=settings.embedding_model)
+    llm = build_llm_provider(settings)
+    decision = run_agent(incident, retriever, llm, max_revisions=settings.max_revisions)
+    typer.echo(json.dumps(decision.model_dump(mode="json"), indent=2))
+
+
+@app.command()
+def eval() -> None:
+    """Run the evaluation harness (baselines + full agent) over data/eval/cases.jsonl."""
+
+    from var_agent.evaluation.metrics import format_report
+    from var_agent.evaluation.run_eval import run_evaluation
+
+    results = run_evaluation()
+    typer.echo(format_report(results))
+
+
+@app.command()
+def serve(host: str = "0.0.0.0", port: int = 8000, reload: bool = False) -> None:
+    """Run the FastAPI app (serves both the API under /api and the static frontend)."""
+
+    import uvicorn
+
+    uvicorn.run("var_agent.api.app:app", host=host, port=port, reload=reload)
+
+
+if __name__ == "__main__":
+    app()
