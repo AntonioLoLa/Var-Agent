@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -14,9 +13,8 @@ from var_agent.api.routers import health, incidents
 from var_agent.config import PROJECT_ROOT, Settings, get_settings
 from var_agent.db.session import make_session_factory
 from var_agent.llm.factory import build_llm_provider
+from var_agent.observability import configure_observability, instrument_fastapi
 from var_agent.retrieval.retriever import LawRetriever
-
-logging.basicConfig(level=logging.INFO)
 
 
 @asynccontextmanager
@@ -30,6 +28,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
+    configure_observability(get_settings())
     app = FastAPI(
         title="VAR Agent",
         description="AI-powered football VAR decision system — local-first, agentic, RAG-grounded.",
@@ -42,6 +41,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    instrument_fastapi(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(incidents.router, prefix="/api")
 

@@ -145,6 +145,34 @@ multi-step graph — it just doesn't spend a fragile LLM call on a decision Pyth
 make deterministically. See `agent/nodes.py` for the in-code version of this
 rationale.
 
+### Observability
+
+`make up` also starts [SigNoz](https://signoz.io) (ClickHouse, ZooKeeper and its OpenTelemetry
+collector, about 4 GB of RAM). The api, the CLI and the eval export traces, metrics and logs
+over OTLP (`observability.py`); the api does not depend on SigNoz, so it starts at once.
+
+- **UI:** http://localhost:8085, `admin@var-agent.dev` / `VarAgent-Dev-2026!` (development
+  defaults, set in `.env`). `make signoz-dashboard` imports the dashboard kept as code in
+  `observability/signoz/dashboards/`.
+- **Traces:** one span per agent run (`var_agent.decide`, with outcome, confidence and
+  revisions), one per graph node (evidence counts, retrieved laws, critic result and issue
+  codes) and one per LLM call following the OTel GenAI conventions (`gen_ai.request.model`,
+  input and output tokens). FastAPI, httpx and SQLAlchemy are auto-instrumented.
+- **Metrics:** `var_agent.decisions` (by outcome, category and critic result),
+  `var_agent.decision.duration`, `var_agent.critic.issues` (by code),
+  `gen_ai.client.token.usage` and `gen_ai.client.operation.duration`.
+- **Logs:** `<time> <LEVEL> <logger> trace_id=<32 hex> span_id=<16 hex> <message>`, also
+  shipped to SigNoz, so a log line leads to its trace and back.
+
+![SigNoz dashboard](docs/img/signoz-dashboard.png)
+
+![One decision traced end to end](docs/img/signoz-trace.png)
+
+**LangSmith (optional).** Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in `.env` and
+run `make up`: LangGraph traces the graph and `OllamaProvider.complete_json` is a LangSmith
+`llm` run tagged with the model. Off by default and in tests. It sends prompts to LangSmith's
+cloud, so use it only with synthetic data; SigNoz keeps everything local.
+
 ### Persistence
 
 SQLite via SQLAlchemy (`db/`). One table, `decisions`: each row stores the full

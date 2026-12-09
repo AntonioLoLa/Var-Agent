@@ -10,7 +10,7 @@ COMPOSE := docker compose -f docker-compose.yml \
 	$(if $(shell docker info 2>/dev/null | grep -q nvidia && echo y),-f docker-compose.gpu.yml)
 
 .PHONY: help setup lock lint format typecheck test test-unit test-integration coverage \
-        serve analyze eval up down logs docker-eval graph clean
+        serve analyze eval up down logs docker-eval graph signoz-dashboard clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -58,7 +58,7 @@ analyze: ## Analyze the sample incident (override with FILE=path.json)
 eval: ## Run the evaluation harness (agent vs baselines)
 	$(PYTHON) -m var_agent.cli eval
 
-up: ## Start the stack (ollama, model pull, api) and wait until healthy
+up: ## Start the stack (ollama, model pull, api, SigNoz) and wait until healthy
 	$(COMPOSE) up -d --build --wait
 
 down: ## Stop the stack
@@ -76,6 +76,9 @@ graph: ## Generate docs/graph/agent.mmd from the code and render it to PNG
 	$(COMPOSE) run --rm --no-deps -T api var-agent graph > docs/graph/agent.mmd
 	docker run --rm -u $$(id -u):$$(id -g) -v "$$PWD/docs/graph":/data minlag/mermaid-cli \
 		-i /data/agent.mmd -o /data/agent.png -s 2 -b white
+
+signoz-dashboard: ## Import observability/signoz/dashboards/*.json into the running SigNoz
+	python3 observability/signoz/import_dashboards.py
 
 clean: ## Remove caches and the local database
 	rm -rf .pytest_cache .ruff_cache .mypy_cache .coverage coverage.xml data/var_agent.db

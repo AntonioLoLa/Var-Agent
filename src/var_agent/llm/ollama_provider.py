@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
+from typing import Any
 
 import httpx
+from langsmith import traceable
+from langsmith.run_helpers import get_current_run_tree
+from opentelemetry.trace import SpanKind
 
 from var_agent.llm.base import JsonSchema
+from var_agent.observability import llm_duration, token_usage, tracer
 
 
 @dataclass
@@ -17,14 +23,44 @@ class OllamaStatus:
 
 
 class OllamaProvider:
-    def __init__(self, host: str, model: str, timeout: float = 120.0) -> None:
+    def __init__(
+        self, host: str, model: str, timeout: float = 120.0, client: httpx.Client | None = None
+    ) -> None:
         self._host = host.rstrip("/")
         self._model = model
-        self._client = httpx.Client(timeout=timeout)
+        self._client = client or httpx.Client(timeout=timeout)
 
+    # No-op unless LANGSMITH_TRACING=true and LANGSMITH_API_KEY are set.
+    @traceable(run_type="llm", name="ollama.chat")
     def complete_json(
         self, system_prompt: str, user_prompt: str, json_schema: JsonSchema | None = None
     ) -> str:
+        attributes = {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "ollama",
+            "gen_ai.request.model": self._model,
+        }
+        with tracer.start_as_current_span(
+            f"chat {self._model}", kind=SpanKind.CLIENT, attributes=attributes
+        ) as span:
+            start = time.perf_counter()
+            body = self._chat(system_prompt, user_prompt, json_schema)
+            llm_duration.record(time.perf_counter() - start, attributes)
+
+            input_tokens = int(body.get("prompt_eval_count", 0))
+            output_tokens = int(body.get("eval_count", 0))
+            span.set_attribute("gen_ai.usage.input_tokens", input_tokens)
+            span.set_attribute("gen_ai.usage.output_tokens", output_tokens)
+            token_usage.record(input_tokens, {**attributes, "gen_ai.token.type": "input"})
+            token_usage.record(output_tokens, {**attributes, "gen_ai.token.type": "output"})
+            if (run := get_current_run_tree()) is not None:
+                run.metadata.update({"ls_provider": "ollama", "ls_model_name": self._model})
+            content: str = body["message"]["content"]
+            return content
+
+    def _chat(
+        self, system_prompt: str, user_prompt: str, json_schema: JsonSchema | None
+    ) -> dict[str, Any]:
         response = self._client.post(
             f"{self._host}/api/chat",
             json={
@@ -40,8 +76,8 @@ class OllamaProvider:
             },
         )
         response.raise_for_status()
-        content: str = response.json()["message"]["content"]
-        return content
+        body: dict[str, Any] = response.json()
+        return body
 
     def status(self) -> OllamaStatus:
         """Tell "server down" apart from "server up but model not pulled"."""

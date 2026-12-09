@@ -24,6 +24,7 @@ make lock            # refreeze requirements.lock after changing dependencies
 make up / down       # Docker stack: ollama (+ model pull) and api, waits until healthy
 make docker-eval     # eval inside the stack (EVAL_ARGS="--split dev --models qwen2.5:7b")
 make graph           # regenerate docs/graph/agent.mmd + agent.png from the code
+make signoz-dashboard  # import observability/signoz/dashboards/*.json into SigNoz (:8085)
 ```
 
 Everything runs through `.venv/bin/python`. Tests run fully offline: `FakeProvider` replaces
@@ -58,6 +59,9 @@ classify_incident -> gather_evidence -> retrieve_laws -> reason <-> critic -> fi
   parses the same format, so changing it means changing both.
 - **Graceful degradation.** Missing Ollama/model falls back to `FakeProvider`, a missing
   embedding model to `HashingEmbedder`, missing faiss to numpy. Each fallback logs a warning.
+- **Observability stays out of the nodes.** `agent/graph.py` wraps each node in a span and
+  derives attributes from the state update it returns; LLM spans live in the provider and
+  follow the OTel GenAI conventions. New span attributes go under `var_agent.*`.
 - **Domain models double as API schemas** (`domain/models.py`); there is no DTO layer.
 
 ## Conventions

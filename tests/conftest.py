@@ -3,6 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from var_agent.domain.enums import IncidentCategory, IncidentSubtype
 from var_agent.domain.models import Incident
@@ -10,6 +14,7 @@ from var_agent.retrieval.embeddings import HashingEmbedder
 from var_agent.retrieval.retriever import LawRetriever
 
 _TESTS_DIR = Path(__file__).parent
+_SPANS = InMemorySpanExporter()
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -18,6 +23,20 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
         layer = item.path.relative_to(_TESTS_DIR).parts[0]
         if layer in ("unit", "integration"):
             item.add_marker(layer)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _tracer_provider() -> None:
+    # Set before the app's own setup runs: the first global provider wins.
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(_SPANS))
+    trace.set_tracer_provider(provider)
+
+
+@pytest.fixture
+def spans() -> InMemorySpanExporter:
+    _SPANS.clear()
+    return _SPANS
 
 
 @pytest.fixture(scope="session")
