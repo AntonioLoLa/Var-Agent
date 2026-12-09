@@ -1,0 +1,72 @@
+name: var-agent
+
+x-ollama-image: &ollama-image ollama/ollama:0.33.2
+
+x-app-env: &app-env
+  VAR_AGENT_LLM_PROVIDER: ${VAR_AGENT_LLM_PROVIDER:-ollama}
+  VAR_AGENT_OLLAMA_HOST: http://ollama:11434
+  VAR_AGENT_OLLAMA_MODEL: ${VAR_AGENT_OLLAMA_MODEL:-llama3.2:3b}
+  VAR_AGENT_DATABASE_URL: sqlite:////app/data/var_agent.db
+
+services:
+  ollama:
+    image: *ollama-image
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  # Pulls the configured models once; a no-op when they are already in the volume.
+  ollama-pull:
+    image: *ollama-image
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODELS_TO_PULL: ${OLLAMA_MODELS_TO_PULL:-llama3.2:3b qwen2.5:7b}
+    entrypoint: ["/bin/sh", "-c", "for m in $$OLLAMA_MODELS_TO_PULL; do ollama pull $$m || exit 1; done"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: api
+    environment: *app-env
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # One-shot: `docker compose --profile eval run --rm eval`.
+  eval:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: eval
+    profiles: ["eval"]
+    environment: *app-env
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+
+volumes:
+  ollama_models:

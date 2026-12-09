@@ -5,9 +5,12 @@ PYTHON := .venv/bin/python
 UV     := uv
 # CPU-only PyTorch: sentence-transformers needs no GPU, and the CUDA wheels add gigabytes.
 TORCH_INDEX := https://download.pytorch.org/whl/cpu
+# Add the GPU override only when Docker has the nvidia runtime.
+COMPOSE := docker compose -f docker-compose.yml \
+	$(if $(shell docker info 2>/dev/null | grep -q nvidia && echo y),-f docker-compose.gpu.yml)
 
 .PHONY: help setup lock lint format typecheck test test-unit test-integration coverage \
-        serve analyze eval clean
+        serve analyze eval up down logs docker-eval clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -54,6 +57,18 @@ analyze: ## Analyze the sample incident (override with FILE=path.json)
 
 eval: ## Run the evaluation harness (agent vs baselines)
 	$(PYTHON) -m var_agent.cli eval
+
+up: ## Start the stack (ollama, model pull, api) and wait until healthy
+	$(COMPOSE) up -d --build --wait
+
+down: ## Stop the stack
+	$(COMPOSE) down
+
+logs: ## Tail the stack logs
+	$(COMPOSE) logs -f
+
+docker-eval: ## Run the evaluation harness inside the stack
+	$(COMPOSE) --profile eval run --rm --build eval
 
 clean: ## Remove caches and the local database
 	rm -rf .pytest_cache .ruff_cache .mypy_cache .coverage coverage.xml data/var_agent.db
