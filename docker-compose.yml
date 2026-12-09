@@ -61,6 +61,17 @@ services:
       retries: 20
       start_period: 20s
 
+  frontend:
+    build:
+      context: frontend
+      args:
+        VITE_SIGNOZ_URL: ${SIGNOZ_PUBLIC_URL:-http://localhost:8085}
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
   # One-shot: `make docker-eval EVAL_ARGS="--split dev"`.
   eval:
     build:
