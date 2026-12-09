@@ -28,13 +28,23 @@ def analyze(
 
 
 @app.command()
-def eval() -> None:
-    """Run the evaluation harness (baselines + full agent) over data/eval/cases.jsonl."""
-    from var_agent.evaluation.metrics import format_report
-    from var_agent.evaluation.run_eval import run_evaluation
+def eval(
+    split: str = typer.Option("test", help="dev, test or all"),
+    models: str = typer.Option(
+        "", help="Comma-separated Ollama models, or 'fake'. Defaults to the configured model."
+    ),
+    save: bool = typer.Option(False, help="Write the report to data/eval/results/"),
+) -> None:
+    """Score the baselines and the agent over data/eval/cases.jsonl."""
+    from var_agent.evaluation.run_eval import render_markdown, run_evaluation, save_run
 
-    results = run_evaluation()
-    typer.echo(format_report(results))
+    settings = get_settings()
+    default_model = "fake" if settings.llm_provider == "fake" else settings.ollama_model
+    model_list = [m.strip() for m in models.split(",") if m.strip()] or [default_model]
+    run = run_evaluation(split=None if split == "all" else split, models=model_list)
+    typer.echo(render_markdown(run))
+    if save:
+        typer.echo(f"Saved {save_run(run)}")
 
 
 @app.command()

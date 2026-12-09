@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from var_agent.domain.models import LawReference
+from var_agent.domain.models import Incident, LawReference
 from var_agent.retrieval.embeddings import Embedder, build_embedder
 from var_agent.retrieval.index import VectorIndex, build_index
 from var_agent.rules.laws_catalog import LawEntry, load_laws
@@ -58,3 +58,7 @@ class LawRetriever:
                     )
                 )
         return references
+
+    def retrieve_for_incident(self, incident: Incident, top_k: int = 4) -> list[LawReference]:
+        query = f"{incident.subtype.value.replace('_', ' ')}: {incident.description}"
+        return self.retrieve(query, top_k=top_k, tag_filter=incident.subtype.value)

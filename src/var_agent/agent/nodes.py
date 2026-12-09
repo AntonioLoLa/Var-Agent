@@ -29,10 +29,17 @@ def _step(state: AgentState, node: str, summary: str) -> AgentStep:
 
 
 class AgentRuntime:
-    def __init__(self, retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 2) -> None:
+    def __init__(
+        self,
+        retriever: LawRetriever,
+        llm: LLMProvider,
+        max_revisions: int = 2,
+        retrieval_top_k: int = 4,
+    ) -> None:
         self.retriever = retriever
         self.llm = llm
         self.max_revisions = max_revisions
+        self.retrieval_top_k = retrieval_top_k
 
     def classify_incident(self, state: AgentState) -> dict[str, Any]:
         incident = state["incident"]
@@ -56,8 +63,7 @@ class AgentRuntime:
 
     def retrieve_laws(self, state: AgentState) -> dict[str, Any]:
         incident = state["incident"]
-        query = f"{incident.subtype.value.replace('_', ' ')}: {incident.description}"
-        laws = self.retriever.retrieve(query, top_k=4, tag_filter=incident.subtype.value)
+        laws = self.retriever.retrieve_for_incident(incident, top_k=self.retrieval_top_k)
         summary = f"retrieved {len(laws)} law reference(s): {[law.law_id for law in laws]}"
         return {"laws": laws, "trace": state["trace"] + [_step(state, "retrieve_laws", summary)]}
 
