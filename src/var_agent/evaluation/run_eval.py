@@ -1,14 +1,3 @@
-"""Evaluation harness entry point.
-
-Runs three zero-LLM baselines plus the full VAR Agent (whatever LLM provider
-is configured, with automatic fallback to `FakeProvider` if Ollama is
-unreachable — see `llm/factory.py`) over the synthetic dataset in
-`data/eval/cases.jsonl`, and prints an accuracy comparison table.
-
-This directly satisfies the project's "evaluation can be run locally" and
-"baselines can be compared" requirements without any external eval platform.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path

@@ -1,15 +1,7 @@
-"""The critic: a deterministic verifier of the LLM's draft reasoning.
+"""Deterministic critic.
 
-This is the "self-verification" step from the project brief. Deliberately
-NOT another LLM call: hallucination control needs at least one layer that
-cannot itself hallucinate. Every check below is a mechanical lookup against
-the evidence/law ids that were actually handed to the reasoning step —
-exactly the same grounding contract described in `agent/prompts.py`.
-
-If the critic finds a blocking issue, the graph loops back to `reason` with
-the issues appended as feedback (see `agent/graph.py`), up to
-`settings.max_revisions` times, after which the agent finalizes with
-`INCONCLUSIVE` rather than returning an ungrounded decision.
+Checks every cited evidence and law id against what the reasoning step was given. It is
+not an LLM, so it cannot hallucinate itself.
 """
 
 from __future__ import annotations

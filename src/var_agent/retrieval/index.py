@@ -1,13 +1,4 @@
-"""Vector index abstraction over FAISS, with a numpy brute-force fallback.
-
-The law corpus here is on the order of tens of entries, so the performance
-difference between FAISS and brute-force cosine similarity is irrelevant —
-FAISS is used because it is the specified/expected tool for this kind of
-project and because the abstraction is what matters (swap in a larger corpus
-later without touching any calling code). The numpy fallback exists for the
-same "must not hard-crash without the optional native dependency" reason as
-the embeddings fallback.
-"""
+"""Vector index: FAISS inner product, with a numpy fallback when faiss is missing."""
 
 from __future__ import annotations
 
@@ -24,7 +15,7 @@ class VectorIndex(Protocol):
 
 
 class FaissFlatIndex:
-    """Cosine similarity via inner product over normalized vectors."""
+    """Cosine similarity via inner product on normalised vectors."""
 
     def __init__(self, vectors: np.ndarray) -> None:
         import faiss

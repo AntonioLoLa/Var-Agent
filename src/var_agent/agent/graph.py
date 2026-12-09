@@ -1,22 +1,6 @@
-"""Builds and compiles the VAR Agent LangGraph.
+"""Agent graph: classify -> evidence -> laws -> reason <-> critic -> finalize.
 
-Graph shape:
-
-    classify_incident -> gather_evidence -> retrieve_laws -> reason -> critic
-                                                                  ^        |
-                                                                  |        v
-                                                                  +---- (loop, up to max_revisions)
-                                                                           |
-                                                                           v
-                                                                       finalize -> END
-
-This is the orchestration layer: everything upstream of `reason` is
-deterministic Python, `reason` is the single LLM call per attempt, and
-`critic` is a second, independent deterministic verification pass with the
-authority to send the agent back to `reason` with concrete feedback. This
-loop is the "critic can reject unsupported reasoning" requirement from the
-project brief, implemented as a real graph edge rather than a prompt
-instruction.
+The critic can send the draft back to `reason` up to `max_revisions` times.
 """
 
 from __future__ import annotations

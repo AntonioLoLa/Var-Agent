@@ -1,7 +1,3 @@
-"""Request-scoped dependencies pulled from the singletons built at startup
-(see `api/app.py`'s lifespan). Keeping this file tiny and explicit is
-preferable to a general-purpose DI container for a project this size."""
-
 from __future__ import annotations
 
 from typing import Annotated

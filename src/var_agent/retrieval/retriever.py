@@ -1,11 +1,4 @@
-"""Law retrieval: the RAG layer of VAR Agent.
-
-`LawRetriever` embeds the local law catalog once (in-memory, on first use)
-and answers `retrieve(query, top_k)` with `LawReference`s carrying the exact
-snippet text and a similarity score. This is the *only* way law text enters
-the agent's context — the LLM is never asked to recall a law from its own
-training data, precisely because that can't be grounded or cited.
-"""
+"""RAG over the law corpus. The only way law text reaches the LLM."""
 
 from __future__ import annotations
 
@@ -24,12 +17,7 @@ class LawRetriever:
         self._index: VectorIndex = build_index(self._vectors)
 
     def retrieve(self, query: str, top_k: int = 4, tag_filter: str | None = None) -> list[LawReference]:
-        """Semantic search over the law corpus.
-
-        If `tag_filter` is given, restricts the candidate pool to laws tagged
-        with that incident subtype before ranking — this keeps retrieval
-        precise even with a tiny corpus and a weak fallback embedder.
-        """
+        """`tag_filter` restricts candidates to laws tagged with the incident subtype."""
 
         query_vector = self._embedder.embed([query])[0]
         results = self._index.search(query_vector, top_k=max(top_k * 3, top_k))
@@ -52,7 +40,7 @@ class LawRetriever:
                 break
 
         if not references:
-            # tag filter over-constrained the tiny corpus — fall back to unfiltered top_k
+            # The filter matched nothing: fall back to unfiltered results.
             for idx, score in results[:top_k]:
                 law = self._laws[idx]
                 references.append(

@@ -1,6 +1,4 @@
-"""End-to-end tests of the LangGraph agent using the deterministic
-FakeProvider — no Ollama server required, fully offline and reproducible.
-"""
+"""Agent graph tests with the offline FakeProvider."""
 
 from __future__ import annotations
 

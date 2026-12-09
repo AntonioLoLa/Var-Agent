@@ -1,12 +1,4 @@
-"""SQLAlchemy ORM models.
-
-Persistence is deliberately thin: each analyzed incident is stored as one
-row with the full `Incident` and `Decision` payloads as JSON, plus a few
-indexed columns for listing/filtering. This project does not need a
-normalized relational schema — the JSON payloads *are* the source of truth
-(they're already validated Pydantic models before they ever reach this
-layer), and SQLite's JSON support is enough to browse history locally.
-"""
+"""One row per decision, with the full incident and decision payloads stored as JSON."""
 
 from __future__ import annotations
 

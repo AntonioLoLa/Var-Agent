@@ -11,12 +11,7 @@ router = APIRouter(tags=["health"])
 
 @router.get("/health", response_model=HealthStatus)
 def health(settings: SettingsDep, llm: LLMProviderDep, retriever: RetrieverDep) -> HealthStatus:
-    """`llm_provider` reflects what's actually in effect (decided once at
-    startup — see `api/app.py`'s lifespan). The `ollama_*` fields are a
-    *live* probe regardless of which provider is active, so if Ollama was
-    down or missing the model at startup (causing a fallback to
-    `FakeProvider`), this still tells you once it becomes available —
-    a restart of `var-agent serve` is what's needed to pick it up."""
+    """`llm_provider` is fixed at startup; the `ollama_*` fields are a live probe."""
 
     probe = OllamaProvider(host=settings.ollama_host, model=settings.ollama_model)
     status = probe.status()

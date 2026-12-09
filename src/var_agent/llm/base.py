@@ -1,18 +1,4 @@
-"""LLM provider abstraction.
-
-The rest of the codebase never imports Ollama (or any provider) directly —
-it depends only on this `LLMProvider` protocol and the `generate_structured`
-helper. This is what principle #9 ("keep the LLM provider abstract") means
-concretely: swapping Ollama for, say, a local llama.cpp server or a different
-model is a one-file change (`llm/ollama_provider.py` or a new sibling), never
-a change to the agent graph.
-
-Structured output is enforced at this layer, not trusted from the model:
-`generate_structured` validates the raw JSON text against a Pydantic schema
-and retries once with the validation error fed back to the model before
-giving up. This is a second, independent line of defense against
-hallucinated/malformed output, on top of prompt instructions.
-"""
+"""LLM provider protocol and schema-validated generation with a corrective retry."""
 
 from __future__ import annotations
 
@@ -24,17 +10,13 @@ T = TypeVar("T", bound=BaseModel)
 
 
 class LLMProvider(Protocol):
-    """Minimal interface every LLM backend must implement."""
 
     def complete_json(self, system_prompt: str, user_prompt: str) -> str:
-        """Return raw text expected to be a single JSON object."""
         ...
 
 
 class StructuredGenerationError(RuntimeError):
-    """Raised when the provider could not produce schema-valid output
-    even after a retry — surfaced to the caller instead of silently
-    fabricating a decision."""
+    """No schema-valid output after all retries."""
 
 
 def generate_structured(

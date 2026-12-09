@@ -1,20 +1,7 @@
-"""Node implementations for the VAR Agent LangGraph.
+"""LangGraph nodes.
 
-Design decision (documented in the README's "Architecture decisions"
-section): incident classification deterministically selects which
-deterministic tools and which law-corpus tags apply, rather than having the
-LLM decide which tool to call via native function-calling. Local, small,
-quantized models served through Ollama are unreliable at multi-step tool
-selection — and the project brief ranks *correctness above architecture
-purity*. The orchestration is still fully agentic (a stateful multi-step
-graph with branching and a self-correction loop), it is just that "which
-tools does this incident need" is resolved by a cheap deterministic
-classifier instead of an extra, failure-prone LLM round trip.
-
-Each node is a bound method on `AgentRuntime` so the LLM provider and
-retriever are dependency-injected once (see `agent/graph.py`), rather than
-constructed inside the graph — this is what makes the graph trivially
-testable with a `FakeProvider`.
+Tools are picked deterministically from the incident subtype: small local models are
+unreliable at multi-step tool calling.
 """
 
 from __future__ import annotations
@@ -38,8 +25,6 @@ class AgentRuntime:
         self.retriever = retriever
         self.llm = llm
         self.max_revisions = max_revisions
-
-    # -- nodes ------------------------------------------------------------
 
     def classify_incident(self, state: AgentState) -> dict:
         incident = state["incident"]
@@ -140,8 +125,6 @@ class AgentRuntime:
             trace=trace,
         )
         return {"final_decision": decision, "trace": trace}
-
-    # -- routing ------------------------------------------------------------
 
     def route_after_critic(self, state: AgentState) -> str:
         report = state["critic_report"]

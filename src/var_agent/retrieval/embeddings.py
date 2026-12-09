@@ -1,24 +1,4 @@
-"""Local embedding backends.
-
-The primary backend uses `sentence-transformers` (all-MiniLM-L6-v2 by
-default — 384-dim, ~90MB, CPU-friendly, no API key). It is imported lazily so
-that importing this module never requires the model weights to be present.
-
-A deterministic hashing fallback is provided for two reasons, both explicit
-engineering decisions rather than accidents:
-  1. This project must run with zero network access after the initial
-     `pip install` — if the sentence-transformers model weights were never
-     downloaded (e.g. a sandboxed CI runner), retrieval must degrade
-     gracefully instead of crashing the whole agent.
-  2. Unit tests for the retriever/agent should not depend on downloading a
-     ~90MB model or on non-deterministic model output.
-
-The fallback is a signed random-projection ("hashing trick") embedding: it
-is not semantically meaningful the way a real sentence embedding is, but it
-is deterministic, dependency-free and good enough for the small, keyword-
-distinct law corpus used here. It is never silently used in production
-without a log line explaining why.
-"""
+"""Embedders: sentence-transformers, with a deterministic hashing fallback for offline use."""
 
 from __future__ import annotations
 
@@ -41,7 +21,6 @@ class Embedder(Protocol):
 
 
 class SentenceTransformerEmbedder:
-    """Wraps `sentence_transformers.SentenceTransformer`. Imported lazily."""
 
     def __init__(self, model_name: str) -> None:
         from sentence_transformers import SentenceTransformer
@@ -56,7 +35,7 @@ class SentenceTransformerEmbedder:
 
 
 class HashingEmbedder:
-    """Deterministic, dependency-free fallback embedder (see module docstring)."""
+    """Hashing-trick embedder: deterministic and download-free, but not semantic."""
 
     def __init__(self, dimension: int = 384) -> None:
         self.dimension = dimension
@@ -79,11 +58,10 @@ class HashingEmbedder:
 
 
 def build_embedder(model_name: str) -> Embedder:
-    """Factory that tries the real model first, falls back deterministically."""
 
     try:
         return SentenceTransformerEmbedder(model_name)
-    except Exception as exc:  # noqa: BLE001 - broad on purpose, this is a graceful-degrade path
+    except Exception as exc:  # noqa: BLE001
         logger.warning(
             "Falling back to the deterministic HashingEmbedder — could not load "
             "sentence-transformers model %r (%s: %s). Retrieval quality will be reduced; "

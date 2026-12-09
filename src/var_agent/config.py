@@ -1,4 +1,4 @@
-"""Application settings, loaded from environment / .env — no secrets required."""
+"""Settings from `VAR_AGENT_*` environment variables and `.env`."""
 
 from __future__ import annotations
 

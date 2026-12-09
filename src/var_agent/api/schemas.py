@@ -1,11 +1,3 @@
-"""API-facing response schemas that don't already exist as domain models.
-
-Requests and the full decision response reuse `Incident`/`Decision` from
-`var_agent.domain.models` directly — introducing parallel "API models" that
-mirror the domain models one-for-one would be pure duplication for a project
-this size.
-"""
-
 from __future__ import annotations
 
 from datetime import datetime

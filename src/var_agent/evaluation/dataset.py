@@ -1,10 +1,4 @@
-"""Evaluation dataset format: one JSON object per line (JSONL), each a
-synthetic VAR incident plus its expert-labeled expected outcome.
-
-Kept as JSONL (not a database) so the dataset is a plain-text, diffable,
-git-friendly file that's trivial to extend by hand — see
-`data/eval/cases.jsonl`.
-"""
+"""JSONL eval dataset: one labelled incident per line."""
 
 from __future__ import annotations
 

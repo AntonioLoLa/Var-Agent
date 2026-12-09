@@ -10,9 +10,6 @@ from var_agent.retrieval.retriever import LawRetriever
 
 @pytest.fixture(scope="session")
 def retriever() -> LawRetriever:
-    """A LawRetriever backed by the deterministic HashingEmbedder — no
-    network/model download required, and identical results across runs."""
-
     return LawRetriever(embedder=HashingEmbedder())
 
 

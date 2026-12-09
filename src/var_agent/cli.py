@@ -1,9 +1,3 @@
-"""Command-line entry point (`var-agent ...` after `pip install -e .`).
-
-Thin wrapper around the same building blocks the API uses — no logic lives
-here beyond argument parsing and printing.
-"""
-
 from __future__ import annotations
 
 import json

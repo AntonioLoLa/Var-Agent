@@ -1,11 +1,7 @@
-"""Prompt construction for the `reason` node.
+"""Prompts for the `reason` node.
 
-The prompt format is deliberately line-oriented and machine-parseable
-(`id :: status :: text`) rather than prose, for two reasons:
-  1. It is unambiguous for the LLM to cite an exact evidence/law id back.
-  2. The `FakeProvider` (used in tests and as an offline baseline) parses
-     this exact format, so real and fake providers are prompt-compatible —
-     the agent graph code has zero knowledge of which one is in use.
+Evidence and laws are rendered as `id :: status :: text` lines so ids can be cited
+verbatim. `FakeProvider` parses the same format.
 """
 
 from __future__ import annotations

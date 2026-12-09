@@ -1,12 +1,4 @@
-"""Provider selection.
-
-`VAR_AGENT_LLM_PROVIDER=ollama` (the default) tries to reach a local Ollama
-server and uses it. If Ollama is not running — a very likely situation the
-first time someone clones this repo — we degrade to `FakeProvider` rather
-than hard-failing, so `make run` / the API / the eval harness all still work
-out of the box. This is logged loudly so it is never mistaken for a real
-model's output.
-"""
+"""Falls back to `FakeProvider`, with a warning, when Ollama or the model is unavailable."""
 
 from __future__ import annotations
 

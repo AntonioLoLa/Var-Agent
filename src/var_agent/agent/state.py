@@ -1,13 +1,4 @@
-"""LangGraph state definition.
-
-A `TypedDict` (LangGraph's native state representation) rather than a
-Pydantic model — LangGraph merges partial dict updates returned by each node
-into this state, which is exactly the update-by-key semantics `TypedDict`
-gives for free. The *contents* of the state are still fully-typed Pydantic
-domain objects (`Incident`, `EvidenceBundle`, ...), so validation is never
-lost — only the outer container is a dict, to match LangGraph's execution
-model.
-"""
+"""Graph state: a TypedDict so LangGraph can merge partial updates; values are Pydantic models."""
 
 from __future__ import annotations
 

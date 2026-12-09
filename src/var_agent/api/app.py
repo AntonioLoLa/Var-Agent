@@ -1,12 +1,4 @@
-"""FastAPI application factory.
-
-Expensive singletons (the embedding model + FAISS index behind
-`LawRetriever`, the LLM provider) are built exactly once at startup via the
-lifespan context manager and stored on `app.state` — never per-request. The
-static frontend is served from the same process on `/` so a single
-`uvicorn` command is enough to run both the API and the UI locally, with no
-CORS configuration needed for the common case.
-"""
+"""FastAPI app. Heavy singletons are built once at startup; the frontend is served on `/`."""
 
 from __future__ import annotations
 
