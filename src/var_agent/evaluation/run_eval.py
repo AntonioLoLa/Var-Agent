@@ -6,13 +6,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pydantic import BaseModel
-
 from var_agent.agent.graph import run_agent
 from var_agent.agent.prompts import SYSTEM_PROMPT
 from var_agent.config import EVAL_DIR, Settings, get_settings
 from var_agent.domain.enums import DecisionOutcome
-from var_agent.domain.models import Decision
+from var_agent.domain.models import ApiModel, Decision
 from var_agent.evaluation.baselines import (
     Predictor,
     majority_class_baseline,
@@ -179,7 +177,7 @@ def render_markdown(run: EvalRun) -> str:
     return "\n".join(lines) + "\n"
 
 
-class CaseRecord(BaseModel):
+class CaseRecord(ApiModel):
     case_id: str
     tags: list[str]
     expected: DecisionOutcome
@@ -192,7 +190,7 @@ class CaseRecord(BaseModel):
     error: str | None
 
 
-class EvalReport(BaseModel):
+class EvalReport(ApiModel):
     """What `--save` writes as JSON and the API serves."""
 
     split: str | None

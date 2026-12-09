@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from var_agent.domain.enums import (
     DecisionOutcome,
@@ -17,6 +17,12 @@ from var_agent.domain.enums import (
 )
 
 
+class ApiModel(BaseModel):
+    # A field with a default is always present in responses: mark it required there, so
+    # generated clients don't see every list as optional.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+
 def _new_id(prefix: str) -> str:
     return f"{prefix}_{uuid4().hex[:12]}"
 
@@ -25,7 +31,7 @@ def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
-class PitchLocation(BaseModel):
+class PitchLocation(ApiModel):
     """Normalised 0-100 pitch grid."""
 
     x: float = Field(ge=0, le=100, description="0 = own goal line, 100 = opponent goal line")
@@ -33,7 +39,7 @@ class PitchLocation(BaseModel):
     zone: str | None = Field(default=None, description="Human-readable zone, e.g. 'penalty area'")
 
 
-class PlayerInvolvement(BaseModel):
+class PlayerInvolvement(ApiModel):
     player_id: str
     name: str
     team: str
@@ -41,7 +47,7 @@ class PlayerInvolvement(BaseModel):
     location: PitchLocation | None = None
 
 
-class ObservedFact(BaseModel):
+class ObservedFact(ApiModel):
     """Ground-truth fact from the incident input. The LLM only reads these."""
 
     key: str = Field(description="Short machine-friendly identifier, e.g. 'contact_point'")
@@ -49,7 +55,7 @@ class ObservedFact(BaseModel):
     status: FactStatus = FactStatus.OBSERVED
 
 
-class Incident(BaseModel):
+class Incident(ApiModel):
 
     incident_id: str = Field(default_factory=lambda: _new_id("incident"))
     match_minute: int = Field(ge=0, le=130)
@@ -76,7 +82,7 @@ class Incident(BaseModel):
         return v
 
 
-class LawReference(BaseModel):
+class LawReference(ApiModel):
 
     law_id: str = Field(description="Stable id, e.g. 'law11_offside_definition'")
     law_number: str = Field(description="e.g. 'Law 11'")
@@ -85,7 +91,7 @@ class LawReference(BaseModel):
     score: float = Field(default=0.0, description="Retriever similarity score")
 
 
-class EvidenceItem(BaseModel):
+class EvidenceItem(ApiModel):
 
     evidence_id: str = Field(default_factory=lambda: _new_id("ev"))
     source: EvidenceSource
@@ -95,7 +101,7 @@ class EvidenceItem(BaseModel):
     law_reference: LawReference | None = None
 
 
-class EvidenceBundle(BaseModel):
+class EvidenceBundle(ApiModel):
 
     items: list[EvidenceItem] = Field(default_factory=list)
 
@@ -106,7 +112,7 @@ class EvidenceBundle(BaseModel):
         return {e.evidence_id for e in self.items}
 
 
-class AgentStep(BaseModel):
+class AgentStep(ApiModel):
 
     step: int
     node: str
@@ -114,7 +120,7 @@ class AgentStep(BaseModel):
     timestamp: datetime = Field(default_factory=_utcnow)
 
 
-class ClaimedFact(BaseModel):
+class ClaimedFact(ApiModel):
     """A claim made by the LLM, tied to the evidence id that supports it."""
 
     statement: str
@@ -122,7 +128,7 @@ class ClaimedFact(BaseModel):
     status: FactStatus
 
 
-class DraftReasoning(BaseModel):
+class DraftReasoning(ApiModel):
     """Structured output of the `reason` node."""
 
     outcome: DecisionOutcome
@@ -140,7 +146,7 @@ class DraftReasoning(BaseModel):
     )
 
 
-class CriticIssue(BaseModel):
+class CriticIssue(ApiModel):
     code: str = Field(description="Machine-readable issue code, e.g. 'unsupported_claim'")
     message: str
     severity: str = Field(
@@ -148,7 +154,7 @@ class CriticIssue(BaseModel):
     )
 
 
-class CriticReport(BaseModel):
+class CriticReport(ApiModel):
     passed: bool
     issues: list[CriticIssue] = Field(default_factory=list)
     checked_claims: int = 0
@@ -159,13 +165,13 @@ class CriticReport(BaseModel):
         return any(i.severity == "error" for i in self.issues)
 
 
-class FactBreakdown(BaseModel):
+class FactBreakdown(ApiModel):
     observed: list[str] = Field(default_factory=list)
     inferred: list[str] = Field(default_factory=list)
     unknown: list[str] = Field(default_factory=list)
 
 
-class Decision(BaseModel):
+class Decision(ApiModel):
 
     decision_id: str = Field(default_factory=lambda: _new_id("decision"))
     incident_id: str

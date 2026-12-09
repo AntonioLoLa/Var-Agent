@@ -5,14 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from var_agent.config import EVAL_DIR
 from var_agent.domain.enums import DecisionOutcome
-from var_agent.domain.models import Incident
+from var_agent.domain.models import ApiModel, Incident
 
 
-class EvalCase(BaseModel):
+class EvalCase(ApiModel):
     case_id: str
     incident: Incident
     expected_outcome: DecisionOutcome

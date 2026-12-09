@@ -4,9 +4,8 @@ import statistics
 from collections import defaultdict
 from dataclasses import dataclass, field
 
-from pydantic import BaseModel
-
 from var_agent.domain.enums import DecisionOutcome
+from var_agent.domain.models import ApiModel
 from var_agent.evaluation.dataset import EvalCase
 
 
@@ -30,7 +29,7 @@ class CaseResult:
         return self.predicted == self.case.expected_outcome
 
 
-class EvalSummary(BaseModel):
+class EvalSummary(ApiModel):
     method: str
     n: int
     accuracy: float

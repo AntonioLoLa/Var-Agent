@@ -39,7 +39,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Incident"
+                "$ref": "#/components/schemas/Incident-Input"
               }
             }
           },
@@ -260,7 +260,8 @@
         "required": [
           "step",
           "node",
-          "summary"
+          "summary",
+          "timestamp"
         ],
         "title": "AgentStep"
       },
@@ -389,7 +390,8 @@
         "type": "object",
         "required": [
           "code",
-          "message"
+          "message",
+          "severity"
         ],
         "title": "CriticIssue"
       },
@@ -419,7 +421,10 @@
         },
         "type": "object",
         "required": [
-          "passed"
+          "passed",
+          "issues",
+          "checked_claims",
+          "checked_law_citations"
         ],
         "title": "CriticReport"
       },
@@ -486,11 +491,18 @@
         },
         "type": "object",
         "required": [
+          "decision_id",
           "incident_id",
           "outcome",
           "confidence",
           "rationale",
-          "critic_report"
+          "evidence_used",
+          "law_references",
+          "fact_breakdown",
+          "critic_report",
+          "revisions",
+          "trace",
+          "created_at"
         ],
         "title": "Decision"
       },
@@ -556,7 +568,7 @@
             "title": "Case Id"
           },
           "incident": {
-            "$ref": "#/components/schemas/Incident"
+            "$ref": "#/components/schemas/Incident-Output"
           },
           "expected_outcome": {
             "$ref": "#/components/schemas/DecisionOutcome"
@@ -594,7 +606,11 @@
         "required": [
           "case_id",
           "incident",
-          "expected_outcome"
+          "expected_outcome",
+          "split",
+          "tags",
+          "expected_law_ids",
+          "notes"
         ],
         "title": "EvalCase"
       },
@@ -798,7 +814,14 @@
           "missed_overturn_rate",
           "inconclusive_rate",
           "error_rate",
-          "by_tag"
+          "by_tag",
+          "avg_confidence",
+          "ece",
+          "critic_pass_rate",
+          "avg_revisions",
+          "citation_recall",
+          "latency_p50",
+          "latency_p95"
         ],
         "title": "EvalSummary"
       },
@@ -844,9 +867,12 @@
         },
         "type": "object",
         "required": [
+          "evidence_id",
           "source",
           "status",
-          "summary"
+          "summary",
+          "detail",
+          "law_reference"
         ],
         "title": "EvidenceItem"
       },
@@ -884,6 +910,11 @@
           }
         },
         "type": "object",
+        "required": [
+          "observed",
+          "inferred",
+          "unknown"
+        ],
         "title": "FactBreakdown"
       },
       "FactStatus": {
@@ -964,11 +995,14 @@
         "required": [
           "status",
           "llm_provider",
+          "ollama_server_up",
+          "ollama_model_available",
+          "ollama_available_models",
           "laws_indexed"
         ],
         "title": "HealthStatus"
       },
-      "Incident": {
+      "Incident-Input": {
         "properties": {
           "incident_id": {
             "type": "string",
@@ -1000,7 +1034,7 @@
           "location": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PitchLocation"
+                "$ref": "#/components/schemas/PitchLocation-Input"
               },
               {
                 "type": "null"
@@ -1009,14 +1043,14 @@
           },
           "players": {
             "items": {
-              "$ref": "#/components/schemas/PlayerInvolvement"
+              "$ref": "#/components/schemas/PlayerInvolvement-Input"
             },
             "type": "array",
             "title": "Players"
           },
           "observed_facts": {
             "items": {
-              "$ref": "#/components/schemas/ObservedFact"
+              "$ref": "#/components/schemas/ObservedFact-Input"
             },
             "type": "array",
             "title": "Observed Facts"
@@ -1049,6 +1083,96 @@
           "category",
           "description",
           "on_field_decision"
+        ],
+        "title": "Incident"
+      },
+      "Incident-Output": {
+        "properties": {
+          "incident_id": {
+            "type": "string",
+            "title": "Incident Id"
+          },
+          "match_minute": {
+            "type": "integer",
+            "maximum": 130.0,
+            "minimum": 0.0,
+            "title": "Match Minute"
+          },
+          "category": {
+            "$ref": "#/components/schemas/IncidentCategory"
+          },
+          "subtype": {
+            "$ref": "#/components/schemas/IncidentSubtype",
+            "default": "other"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Referee-visible textual account of what happened"
+          },
+          "on_field_decision": {
+            "type": "string",
+            "title": "On Field Decision",
+            "description": "What the referee originally decided/awarded"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchLocation-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/PlayerInvolvement-Output"
+            },
+            "type": "array",
+            "title": "Players"
+          },
+          "observed_facts": {
+            "items": {
+              "$ref": "#/components/schemas/ObservedFact-Output"
+            },
+            "type": "array",
+            "title": "Observed Facts"
+          },
+          "signals": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Signals",
+            "description": "Raw structured signals available to deterministic tools, e.g. {'attacker_x': 87.5, 'last_defender_x': 85.0} for an offside check."
+          }
+        },
+        "type": "object",
+        "required": [
+          "incident_id",
+          "match_minute",
+          "category",
+          "subtype",
+          "description",
+          "on_field_decision",
+          "location",
+          "players",
+          "observed_facts",
+          "signals"
         ],
         "title": "Incident"
       },
@@ -1114,11 +1238,12 @@
           "law_id",
           "law_number",
           "title",
-          "snippet"
+          "snippet",
+          "score"
         ],
         "title": "LawReference"
       },
-      "ObservedFact": {
+      "ObservedFact-Input": {
         "properties": {
           "key": {
             "type": "string",
@@ -1142,7 +1267,32 @@
         "title": "ObservedFact",
         "description": "Ground-truth fact from the incident input. The LLM only reads these."
       },
-      "PitchLocation": {
+      "ObservedFact-Output": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Short machine-friendly identifier, e.g. 'contact_point'"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FactStatus",
+            "default": "observed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "value",
+          "status"
+        ],
+        "title": "ObservedFact",
+        "description": "Ground-truth fact from the incident input. The LLM only reads these."
+      },
+      "PitchLocation-Input": {
         "properties": {
           "x": {
             "type": "number",
@@ -1179,7 +1329,45 @@
         "title": "PitchLocation",
         "description": "Normalised 0-100 pitch grid."
       },
-      "PlayerInvolvement": {
+      "PitchLocation-Output": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "X",
+            "description": "0 = own goal line, 100 = opponent goal line"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "description": "0 = left touchline, 100 = right touchline"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone",
+            "description": "Human-readable zone, e.g. 'penalty area'"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "zone"
+        ],
+        "title": "PitchLocation",
+        "description": "Normalised 0-100 pitch grid."
+      },
+      "PlayerInvolvement-Input": {
         "properties": {
           "player_id": {
             "type": "string",
@@ -1199,7 +1387,7 @@
           "location": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PitchLocation"
+                "$ref": "#/components/schemas/PitchLocation-Input"
               },
               {
                 "type": "null"
@@ -1213,6 +1401,44 @@
           "name",
           "team",
           "role"
+        ],
+        "title": "PlayerInvolvement"
+      },
+      "PlayerInvolvement-Output": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "title": "Player Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "role": {
+            "$ref": "#/components/schemas/PlayerRole"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PitchLocation-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "name",
+          "team",
+          "role",
+          "location"
         ],
         "title": "PlayerInvolvement"
       },
