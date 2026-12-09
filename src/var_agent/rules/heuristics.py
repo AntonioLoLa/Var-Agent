@@ -23,6 +23,7 @@ NO_OFFENSE_MARKERS = (
     "dogso_criteria_not_met",
     "not usually an offense",
     "correct player was carded",
+    "no serious foul play indicator",
 )
 
 CATEGORY_TO_OVERTURN_OUTCOME: dict[str, DecisionOutcome] = {

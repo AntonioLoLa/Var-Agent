@@ -146,6 +146,20 @@ def test_serious_foul_play_reports_only_true_flags():
     assert "excessive force = true" in evidence[0].summary
 
 
+def test_serious_foul_play_reports_absent_indicators():
+    incident = _incident(
+        IncidentSubtype.SERIOUS_FOUL_PLAY,
+        {
+            "excessive_force": False,
+            "endangers_safety": False,
+            "contact_with_studs_or_high_boot": False,
+        },
+    )
+    [ev] = evaluate_serious_foul_play(incident)
+    assert ev.status == FactStatus.INFERRED
+    assert "no serious foul play indicator" in ev.summary
+
+
 def test_identity_check_flags_mistake():
     incident = _incident(IncidentSubtype.IDENTITY_MISTAKE, {"carded_correct_player": False})
     [ev] = evaluate_identity(incident)

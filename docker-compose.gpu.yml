@@ -1,0 +1,10 @@
+# GPU override for Ollama, added automatically by `make up` when Docker has the nvidia runtime.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

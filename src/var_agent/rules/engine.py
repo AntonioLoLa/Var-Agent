@@ -204,15 +204,21 @@ def evaluate_serious_foul_play(incident: Incident) -> list[EvidenceItem]:
     if not present:
         return [_missing_signals_evidence("serious_foul_play_checklist", set(keys))]
 
-    evidence: list[EvidenceItem] = []
-    for k in present:
-        if bool(incident.signals[k]):
-            evidence.append(
-                _tool_evidence(
-                    f"Serious foul play checklist: {k.replace('_', ' ')} = true",
-                    FactStatus.INFERRED,
-                )
+    evidence = [
+        _tool_evidence(
+            f"Serious foul play checklist: {k.replace('_', ' ')} = true", FactStatus.INFERRED
+        )
+        for k in present
+        if bool(incident.signals[k])
+    ]
+    if not evidence:
+        evidence.append(
+            _tool_evidence(
+                "Serious foul play checklist: no serious foul play indicator present "
+                f"({', '.join(k.replace('_', ' ') for k in present)} all false)",
+                FactStatus.INFERRED,
             )
+        )
     missing = set(keys) - set(present)
     if missing:
         evidence.append(_missing_signals_evidence("serious_foul_play_checklist", missing))

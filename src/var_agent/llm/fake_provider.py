@@ -9,6 +9,7 @@ import json
 import re
 
 from var_agent.domain.enums import IncidentCategory
+from var_agent.llm.base import JsonSchema
 from var_agent.rules.heuristics import heuristic_outcome
 
 _EVIDENCE_LINE = re.compile(r"^- (?P<id>\S+) :: (?P<status>\w+) :: (?P<summary>.*)$")
@@ -39,7 +40,12 @@ def _parse_laws(user_prompt: str) -> list[str]:
 
 
 class FakeProvider:
-    def complete_json(self, system_prompt: str, user_prompt: str) -> str:  # noqa: ARG002
+    def complete_json(
+        self,
+        system_prompt: str,  # noqa: ARG002
+        user_prompt: str,
+        json_schema: JsonSchema | None = None,  # noqa: ARG002
+    ) -> str:
         header = _parse_header(user_prompt)
         evidence = _parse_evidence(user_prompt)
         law_ids = _parse_laws(user_prompt)

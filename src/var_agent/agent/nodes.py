@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from var_agent.agent.prompts import SYSTEM_PROMPT, build_reasoning_prompt
+from var_agent.agent.prompts import SYSTEM_PROMPT, build_reasoning_prompt, draft_json_schema
 from var_agent.agent.state import AgentState
 from var_agent.critic.validator import format_feedback, validate_draft
 from var_agent.domain.enums import DecisionOutcome, FactStatus
@@ -29,10 +29,17 @@ def _step(state: AgentState, node: str, summary: str) -> AgentStep:
 
 
 class AgentRuntime:
-    def __init__(self, retriever: LawRetriever, llm: LLMProvider, max_revisions: int = 2) -> None:
+    def __init__(
+        self,
+        retriever: LawRetriever,
+        llm: LLMProvider,
+        max_revisions: int = 2,
+        retrieval_top_k: int = 4,
+    ) -> None:
         self.retriever = retriever
         self.llm = llm
         self.max_revisions = max_revisions
+        self.retrieval_top_k = retrieval_top_k
 
     def classify_incident(self, state: AgentState) -> dict[str, Any]:
         incident = state["incident"]
@@ -56,8 +63,7 @@ class AgentRuntime:
 
     def retrieve_laws(self, state: AgentState) -> dict[str, Any]:
         incident = state["incident"]
-        query = f"{incident.subtype.value.replace('_', ' ')}: {incident.description}"
-        laws = self.retriever.retrieve(query, top_k=4, tag_filter=incident.subtype.value)
+        laws = self.retriever.retrieve_for_incident(incident, top_k=self.retrieval_top_k)
         summary = f"retrieved {len(laws)} law reference(s): {[law.law_id for law in laws]}"
         return {"laws": laws, "trace": state["trace"] + [_step(state, "retrieve_laws", summary)]}
 
@@ -72,7 +78,12 @@ class AgentRuntime:
         prompt = build_reasoning_prompt(
             state["incident"], state["evidence"], state["laws"], critic_feedback
         )
-        draft = generate_structured(self.llm, SYSTEM_PROMPT, prompt, DraftReasoning)
+        json_schema = draft_json_schema(
+            state["incident"].category, state["evidence"], state["laws"]
+        )
+        draft = generate_structured(
+            self.llm, SYSTEM_PROMPT, prompt, DraftReasoning, json_schema=json_schema
+        )
         summary = f"draft outcome={draft.outcome.value} confidence={draft.confidence:.2f}"
         if critic_feedback:
             summary = f"[revision {revision_count}] {summary}"
@@ -84,7 +95,9 @@ class AgentRuntime:
 
     def critic(self, state: AgentState) -> dict[str, Any]:
         draft = _required(state.get("draft"), "draft")
-        report = validate_draft(draft, state["evidence"], state["laws"])
+        report = validate_draft(
+            draft, state["evidence"], state["laws"], category=state["incident"].category
+        )
         summary = (
             f"passed={report.passed} issues={len(report.issues)} "
             f"checked_claims={report.checked_claims} checked_laws={report.checked_law_citations}"

@@ -6,36 +6,99 @@ verbatim. `FakeProvider` parses the same format.
 
 from __future__ import annotations
 
-from var_agent.domain.models import EvidenceBundle, Incident, LawReference
+from var_agent.domain.enums import DecisionOutcome, IncidentCategory, allowed_outcomes
+from var_agent.domain.models import DraftReasoning, EvidenceBundle, Incident, LawReference
+from var_agent.llm.base import JsonSchema
 
-SYSTEM_PROMPT = """You are the reasoning module of an automated football VAR (Video Assistant \
-Referee) decision system. You NEVER invent facts, distances, player actions or laws that are \
-not explicitly given to you below. You reason ONLY over the EVIDENCE and LAWS listed. If the \
-evidence is insufficient to reach a confident conclusion, you must say so with low confidence \
-and outcome "inconclusive" rather than guessing.
+SYSTEM_PROMPT = """You are the reasoning module of a football VAR (Video Assistant Referee) \
+system. You decide whether the referee's on-field decision must change, using ONLY the EVIDENCE \
+and LAWS given to you. Never invent facts, distances, player actions or laws.
 
-You must respond with a single JSON object matching exactly this schema:
-{
-  "outcome": one of ["confirm_original_decision", "overturn_award_goal", "overturn_disallow_goal",
-    "overturn_award_penalty", "overturn_cancel_penalty", "overturn_upgrade_to_red",
-    "overturn_downgrade_card", "overturn_correct_identity", "no_further_action", "inconclusive"],
-  "confidence": float between 0 and 1,
-  "claimed_facts": [{"statement": str, "evidence_id": "<must be one of the given evidence ids>",
-     "status": one of ["observed", "inferred", "unknown"]}],
-  "law_ids_cited": ["<must be one of the given law ids>", ...],
-  "rationale": "free text explanation referencing only the claimed facts and cited laws"
+How to read the evidence:
+- "inferred" evidence was computed by deterministic tools from tracking data. Treat it as fact: \
+do not second-guess margins or checklist results.
+- "observed" evidence is ground truth from the footage and the incident report.
+- "unknown" evidence marks data that is missing.
+
+Decide in this order:
+1. Using the evidence and the laws, work out what the correct decision is.
+2. Compare it with the OnFieldDecision.
+   - Same decision: answer "confirm_original_decision". The referee was right.
+   - Different decision, clearly shown by the evidence: answer the overturn outcome that \
+corrects the on-field decision.
+   - The evidence contradicts itself: there is no clear and obvious error, so answer \
+"confirm_original_decision".
+3. Answer "inconclusive" only when the evidence needed to decide is missing.
+
+Write the rationale first, then the claimed facts and the cited laws. Then state the \
+correct_decision in a few words and whether the on-field decision matches it \
+(on_field_correct). Only then give the outcome and a confidence between 0 and 1 that reflects how strongly the evidence supports the outcome. \
+Every evidence_id and law id you cite must be copied exactly from the lists below. If critic \
+feedback is included, address every issue it raises."""
+
+OUTCOME_MEANINGS: dict[DecisionOutcome, str] = {
+    DecisionOutcome.CONFIRM_ORIGINAL_DECISION: "the on-field decision stands",
+    DecisionOutcome.OVERTURN_AWARD_GOAL: "a goal ruled out on the field must be awarded",
+    DecisionOutcome.OVERTURN_DISALLOW_GOAL: "a goal given on the field must be cancelled",
+    DecisionOutcome.OVERTURN_AWARD_PENALTY: "no penalty was given, but one must be awarded",
+    DecisionOutcome.OVERTURN_CANCEL_PENALTY: "a penalty was given, but it must be cancelled",
+    DecisionOutcome.OVERTURN_UPGRADE_TO_RED: "no card or a yellow was shown, but it is a red card",
+    DecisionOutcome.OVERTURN_DOWNGRADE_CARD: "a red card was shown, but it is at most a yellow",
+    DecisionOutcome.OVERTURN_CORRECT_IDENTITY: "the wrong player was sanctioned",
+    DecisionOutcome.NO_FURTHER_ACTION: "no action needed",
+    DecisionOutcome.INCONCLUSIVE: "the evidence needed to decide is missing",
 }
 
-Rules:
-- Every entry in claimed_facts.evidence_id MUST be copied exactly from an id given below.
-- Every entry in law_ids_cited MUST be copied exactly from an id given below.
-- Do not cite an evidence id or law id that was not provided.
-- Do not state a fact that has no corresponding evidence_id.
-- If critic feedback is included below, you MUST address every issue it raises."""
+
+def render_outcomes_block(category: IncidentCategory) -> str:
+    return "\n".join(f"- {o.value}: {OUTCOME_MEANINGS[o]}" for o in allowed_outcomes(category))
+
+
+def draft_json_schema(
+    category: IncidentCategory, evidence: EvidenceBundle, laws: list[LawReference]
+) -> JsonSchema:
+    """DraftReasoning's schema narrowed to this incident, for constrained decoding."""
+    schema = DraftReasoning.model_json_schema()
+    props = schema["properties"]
+    props["outcome"] = {"type": "string", "enum": [o.value for o in allowed_outcomes(category)]}
+    props["on_field_correct"] = {"type": "boolean"}
+
+    evidence_ids = [e.evidence_id for e in evidence.items]
+    if evidence_ids:
+        schema["$defs"]["ClaimedFact"]["properties"]["evidence_id"] = {
+            "type": "string",
+            "enum": evidence_ids,
+        }
+    else:
+        props["claimed_facts"]["maxItems"] = 0
+
+    law_ids = [law.law_id for law in laws]
+    if law_ids:
+        props["law_ids_cited"]["items"] = {"type": "string", "enum": law_ids}
+    else:
+        props["law_ids_cited"]["maxItems"] = 0
+
+    # The grammar emits keys in this order: reason first, answer last.
+    order = [
+        "rationale",
+        "claimed_facts",
+        "law_ids_cited",
+        "correct_decision",
+        "on_field_correct",
+        "outcome",
+        "confidence",
+    ]
+    schema["properties"] = {key: props[key] for key in order}
+    schema["required"] = order
+    return schema
 
 
 def render_evidence_block(evidence: EvidenceBundle) -> str:
-    lines = [f"- {e.evidence_id} :: {e.status.value} :: {e.summary}" for e in evidence.items]
+    lines = [
+        f"- {e.evidence_id} :: {e.status.value} :: {e.summary}"
+        + (f" ({e.detail})" if e.detail else "")
+        for e in evidence.items
+    ]
     return "\n".join(lines) if lines else "(no evidence gathered)"
 
 
@@ -62,6 +125,9 @@ def build_reasoning_prompt(
         "",
         "LAWS (id :: number :: text):",
         render_laws_block(laws),
+        "",
+        "ALLOWED OUTCOMES:",
+        render_outcomes_block(incident.category),
     ]
     if critic_feedback:
         parts += ["", "CRITIC FEEDBACK FROM PREVIOUS ATTEMPT (must be addressed):", critic_feedback]

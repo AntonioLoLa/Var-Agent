@@ -24,7 +24,7 @@
     "law_id": "law12_handball_deliberate",
     "law_number": "Law 12",
     "title": "Fouls and misconduct — deliberate handball",
-    "tags": ["handball"],
+    "tags": ["handball", "handling_by_goalkeeper"],
     "text": "It is an offense if a player deliberately touches the ball with their hand or arm, for example by moving the hand/arm towards the ball. Deliberate handball is penalized regardless of the outcome of the touch."
   },
   {
@@ -52,7 +52,7 @@
     "law_id": "law12_dogso",
     "law_number": "Law 12",
     "title": "Fouls and misconduct — denying an obvious goal-scoring opportunity (DOGSO)",
-    "tags": ["denying_obvious_goalscoring_opportunity", "dogso"],
+    "tags": ["denying_obvious_goalscoring_opportunity", "dogso", "handling_by_goalkeeper"],
     "text": "A player who commits an offense against an opponent, denying an obvious goal-scoring opportunity, is sent off if the offense is a foul or handball offense punishable by a free kick or penalty kick. Factors considered include the distance between the offense and the goal, the general direction of play, the likelihood of keeping or gaining control of the ball, and the location and number of defenders."
   },
   {
@@ -80,14 +80,14 @@
     "law_id": "law5_var_protocol_scope",
     "law_number": "Law 5",
     "title": "The referee — Video Assistant Referee (VAR) protocol scope",
-    "tags": ["dogso", "handball", "offside", "identity_mistake", "serious_foul_play", "violent_conduct"],
+    "tags": ["dogso", "handball", "offside", "identity_mistake", "serious_foul_play", "violent_conduct", "denying_obvious_goalscoring_opportunity", "handling_by_goalkeeper", "foul_challenge", "ball_out_of_play", "encroachment"],
     "text": "The VAR only reviews four categories of match-changing situations: goals and offenses leading up to a goal, penalty decisions and offenses leading up to a penalty, direct red card incidents, and cases of mistaken identity. The threshold for VAR intervention is a 'clear and obvious error' or a 'serious missed incident'."
   },
   {
     "law_id": "law5_var_review_process",
     "law_number": "Law 5",
     "title": "The referee — VAR review process",
-    "tags": ["dogso", "handball", "offside", "identity_mistake", "serious_foul_play", "violent_conduct"],
+    "tags": ["dogso", "handball", "offside", "identity_mistake", "serious_foul_play", "violent_conduct", "denying_obvious_goalscoring_opportunity", "handling_by_goalkeeper", "foul_challenge", "ball_out_of_play", "encroachment"],
     "text": "The referee makes the final decision, either accepting the information from the VAR or reviewing the video footage personally (an 'on-field review') before making a decision. The original decision is changed only if the video evidence shows a clear and obvious error."
   },
   {
@@ -103,5 +103,47 @@
     "title": "Fouls and misconduct — direct free kick offenses",
     "tags": ["foul_challenge", "penalty_decision"],
     "text": "A direct free kick is awarded if a player commits any of the following against an opponent in a manner considered by the referee to be careless, reckless or using excessive force: kicks, trips, jumps at, charges, strikes, pushes, or tackles/challenges the opponent to gain possession of the ball, making contact with the opponent before touching the ball."
+  },
+  {
+    "law_id": "law11_offside_deliberate_play",
+    "law_number": "Law 11",
+    "title": "Offside — deliberate play by an opponent",
+    "tags": ["offside"],
+    "text": "A player in an offside position who receives the ball from an opponent who deliberately plays it, including by deliberate handball, is not considered to have gained an advantage, unless it was a deliberate save. A deflection or rebound off an opponent does not reset offside."
+  },
+  {
+    "law_id": "law12_handball_support",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — handball when falling or close to the body",
+    "tags": ["handball"],
+    "text": "It is not an offense if the ball touches a player's hand/arm when it is close to the body and has not made the body unnaturally bigger, or when the player falls and the hand/arm is between the body and the ground to support the body, but not extended laterally or vertically away from the body."
+  },
+  {
+    "law_id": "law12_handball_teammate",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — accidental handball by a teammate",
+    "tags": ["handball"],
+    "text": "Accidental handball by a teammate that leads to a goal or a goal-scoring opportunity is not an offense. Only the player who scores, directly from or immediately after the ball touched their own hand/arm, is penalised for accidental handball."
+  },
+  {
+    "law_id": "law12_dogso_penalty_area",
+    "law_number": "Law 12",
+    "title": "Fouls and misconduct — DOGSO inside the penalty area",
+    "tags": ["dogso", "denying_obvious_goalscoring_opportunity"],
+    "text": "When a player commits an offense inside their own penalty area that denies an obvious goal-scoring opportunity and a penalty kick is awarded, the offender is cautioned (yellow card) if the offense was an attempt to play the ball or a challenge for the ball. In all other circumstances, such as holding, pulling or pushing, or when there is no possibility to play the ball, the offender is sent off."
+  },
+  {
+    "law_id": "law9_ball_out_of_play",
+    "law_number": "Law 9",
+    "title": "The ball in and out of play",
+    "tags": ["ball_out_of_play"],
+    "text": "The ball is out of play when it has wholly passed over the goal line or touchline, on the ground or in the air. A ball that is partly on or over the line is still in play. If the ball went out of play during the attacking phase that led to a goal, the goal is not valid."
+  },
+  {
+    "law_id": "law14_encroachment",
+    "law_number": "Law 14",
+    "title": "The penalty kick — encroachment",
+    "tags": ["encroachment"],
+    "text": "If a teammate of the penalty taker enters the penalty area before the ball is kicked and the ball does not go directly into the goal, for example because it is saved or rebounds, play is restarted with an indirect free kick; a goal scored from the rebound by that player is not allowed."
   }
 ]

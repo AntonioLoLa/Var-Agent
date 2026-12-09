@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Bind-mounted at runtime, never baked into the image
+data/
+
+# Not needed at runtime; CI runs tests against the host checkout
+tests/
+
+# Secrets, VCS, editors
+.env
+.git/
+.github/
+.claude/
+.idea/
+.vscode/

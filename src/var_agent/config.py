@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     llm_provider: str = "ollama"  # "ollama" | "fake"
     ollama_host: str = "http://localhost:11434"
-    ollama_model: str = "llama3.2:3b"
+    ollama_model: str = "qwen2.5:7b"
 
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 

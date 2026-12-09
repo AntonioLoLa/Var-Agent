@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from var_agent.domain.enums import DecisionOutcome, IncidentCategory
 from var_agent.domain.models import Incident
 from var_agent.evaluation.baselines import (
@@ -8,7 +10,13 @@ from var_agent.evaluation.baselines import (
     rule_only_baseline,
 )
 from var_agent.evaluation.dataset import EvalCase, load_eval_dataset
-from var_agent.evaluation.metrics import score
+from var_agent.evaluation.metrics import (
+    CaseResult,
+    expected_calibration_error,
+    macro_f1,
+    retrieval_recall,
+    summarize,
+)
 
 
 def test_eval_dataset_loads_and_validates():
@@ -49,25 +57,70 @@ def test_rule_only_baseline_respects_conservative_inconclusive_case():
     )
 
 
-def test_score_computes_accuracy():
+def _case(case_id: str, expected: DecisionOutcome, **kwargs) -> EvalCase:
     incident = Incident(
         match_minute=1,
         category=IncidentCategory.GOAL,
         description="d",
         on_field_decision="goal awarded",
     )
-    cases = [
-        EvalCase(
-            case_id="a",
-            incident=incident,
-            expected_outcome=DecisionOutcome.CONFIRM_ORIGINAL_DECISION,
-        ),
-        EvalCase(case_id="b", incident=incident, expected_outcome=DecisionOutcome.INCONCLUSIVE),
+    return EvalCase(case_id=case_id, incident=incident, expected_outcome=expected, **kwargs)
+
+
+CONFIRM = DecisionOutcome.CONFIRM_ORIGINAL_DECISION
+DISALLOW = DecisionOutcome.OVERTURN_DISALLOW_GOAL
+
+
+def test_dataset_split_filter():
+    dev = load_eval_dataset(split="dev")
+    test = load_eval_dataset(split="test")
+    assert dev and test
+    assert {c.split for c in dev} == {"dev"}
+    assert len(dev) + len(test) == len(load_eval_dataset())
+
+
+def test_summarize_separates_wrong_and_missed_overturns():
+    results = [
+        CaseResult(case=_case("a", CONFIRM), predicted=DISALLOW),
+        CaseResult(case=_case("b", CONFIRM), predicted=CONFIRM),
+        CaseResult(case=_case("c", DISALLOW), predicted=CONFIRM),
+        CaseResult(case=_case("d", DISALLOW), predicted=DISALLOW),
     ]
-    result = score(
-        cases,
-        "test",
-        [DecisionOutcome.CONFIRM_ORIGINAL_DECISION, DecisionOutcome.CONFIRM_ORIGINAL_DECISION],
-    )
-    assert result.correct == 1
-    assert result.accuracy == 0.5
+    summary = summarize("m", results)
+    assert summary.accuracy == 0.5
+    assert summary.wrong_overturn_rate == 0.5
+    assert summary.missed_overturn_rate == 0.5
+
+
+def test_summarize_counts_errors_as_misses():
+    results = [CaseResult(case=_case("a", CONFIRM), predicted=None, error="boom")]
+    summary = summarize("m", results)
+    assert summary.accuracy == 0.0
+    assert summary.error_rate == 1.0
+
+
+def test_summarize_groups_accuracy_by_tag():
+    results = [
+        CaseResult(case=_case("a", CONFIRM, tags=["edge"]), predicted=CONFIRM),
+        CaseResult(case=_case("b", CONFIRM, tags=["edge", "rule_trap"]), predicted=DISALLOW),
+    ]
+    assert summarize("m", results).by_tag == {"edge": (1, 2), "rule_trap": (0, 1)}
+
+
+def test_macro_f1_perfect_and_constant_predictor():
+    truth = [CONFIRM, CONFIRM, DISALLOW, DISALLOW]
+    assert macro_f1(truth, truth) == 1.0
+    assert macro_f1(truth, [CONFIRM] * 4) == pytest.approx((2 / 3 + 0) / 2)
+
+
+def test_ece_is_zero_when_confidence_matches_accuracy():
+    assert expected_calibration_error([1.0, 1.0], [True, True]) == 0.0
+    assert expected_calibration_error([0.9, 0.9], [False, False]) == pytest.approx(0.9)
+
+
+def test_retrieval_recall_ignores_cases_without_expected_laws():
+    cases = [
+        _case("a", CONFIRM, expected_law_ids=["x", "y"]),
+        _case("b", CONFIRM),
+    ]
+    assert retrieval_recall(cases, [["x", "z"], []]) == 0.5

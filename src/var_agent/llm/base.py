@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Any, Protocol
 
 from pydantic import BaseModel, ValidationError
 
+JsonSchema = dict[str, Any]
+
 
 class LLMProvider(Protocol):
-
-    def complete_json(self, system_prompt: str, user_prompt: str) -> str: ...
+    def complete_json(
+        self, system_prompt: str, user_prompt: str, json_schema: JsonSchema | None = None
+    ) -> str: ...
 
 
 class StructuredGenerationError(RuntimeError):
@@ -22,11 +25,14 @@ def generate_structured[T: BaseModel](
     user_prompt: str,
     schema: type[T],
     max_retries: int = 1,
+    json_schema: JsonSchema | None = None,
 ) -> T:
+    """`json_schema` may narrow `schema` (e.g. enums); providers that support it decode with it."""
+    json_schema = json_schema or schema.model_json_schema()
     last_error: Exception | None = None
     prompt = user_prompt
     for _ in range(max_retries + 1):
-        raw = provider.complete_json(system_prompt, prompt)
+        raw = provider.complete_json(system_prompt, prompt, json_schema)
         try:
             return schema.model_validate_json(raw)
         except (ValidationError, ValueError) as exc:
