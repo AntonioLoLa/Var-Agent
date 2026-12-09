@@ -17,7 +17,6 @@ Predictor = Callable[[Incident], DecisionOutcome]
 
 
 def majority_class_baseline(cases: list[EvalCase]) -> Predictor:
-
     majority = Counter(c.expected_outcome for c in cases).most_common(1)[0][0]
     return lambda _incident: majority
 
@@ -34,7 +33,6 @@ def random_baseline(outcomes: list[DecisionOutcome] | None = None, seed: int = 4
 
 def rule_only_baseline(incident: Incident) -> DecisionOutcome:
     """Deterministic tools plus keyword heuristic, without RAG, LLM or critic."""
-
     bundle = run_deterministic_tools(incident)
     summaries = [e.summary for e in bundle.items if e.status.value != "unknown"]
     outcome, _confidence = heuristic_outcome(summaries, incident.category)

@@ -39,7 +39,7 @@ def _parse_laws(user_prompt: str) -> list[str]:
 
 
 class FakeProvider:
-    def complete_json(self, system_prompt: str, user_prompt: str) -> str:
+    def complete_json(self, system_prompt: str, user_prompt: str) -> str:  # noqa: ARG002
         header = _parse_header(user_prompt)
         evidence = _parse_evidence(user_prompt)
         law_ids = _parse_laws(user_prompt)

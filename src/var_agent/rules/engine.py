@@ -26,7 +26,6 @@ def _missing_signals_evidence(tool: str, missing: set[str]) -> EvidenceItem:
 
 
 def observed_facts_to_evidence(observed_facts: list[ObservedFact]) -> list[EvidenceItem]:
-
     return [
         EvidenceItem(
             source=EvidenceSource.INCIDENT_INPUT,
@@ -39,7 +38,6 @@ def observed_facts_to_evidence(observed_facts: list[ObservedFact]) -> list[Evide
 
 def evaluate_offside(incident: Incident) -> list[EvidenceItem]:
     """Offside margin from `attacker_x`, `second_last_defender_x` and `attack_direction`."""
-
     required = {"attacker_x", "second_last_defender_x", "attack_direction"}
     missing = required - incident.signals.keys()
     if missing:
@@ -86,7 +84,6 @@ def evaluate_handball(incident: Incident) -> list[EvidenceItem]:
     Signals (all optional): `deliberate`, `hand_position`, `ball_to_hand`,
     `scored_or_created_chance`.
     """
-
     evidence: list[EvidenceItem] = []
     signals = incident.signals
 
@@ -148,7 +145,6 @@ def evaluate_dogso(incident: Incident) -> list[EvidenceItem]:
     Signals: `distance_to_goal`, `distance_to_ball`, `defenders_between_offense_and_goal`,
     `direction_of_play_towards_goal`.
     """
-
     required = {
         "distance_to_goal",
         "distance_to_ball",
@@ -186,7 +182,6 @@ def evaluate_dogso(incident: Incident) -> list[EvidenceItem]:
 
 def evaluate_identity(incident: Incident) -> list[EvidenceItem]:
     """Law 3 identity check from `carded_correct_player`."""
-
     if "carded_correct_player" not in incident.signals:
         return [_missing_signals_evidence("identity_check", {"carded_correct_player"})]
 
@@ -204,7 +199,6 @@ def evaluate_serious_foul_play(incident: Incident) -> list[EvidenceItem]:
     Signals (all optional): `excessive_force`, `endangers_safety`,
     `contact_with_studs_or_high_boot`.
     """
-
     keys = ["excessive_force", "endangers_safety", "contact_with_studs_or_high_boot"]
     present = [k for k in keys if k in incident.signals]
     if not present:
@@ -237,7 +231,6 @@ _SUBTYPE_TOOLS: dict[IncidentSubtype, list[Callable[[Incident], list[EvidenceIte
 
 
 def run_deterministic_tools(incident: Incident) -> EvidenceBundle:
-
     items = observed_facts_to_evidence(incident.observed_facts)
     for tool in _SUBTYPE_TOOLS.get(incident.subtype, []):
         items.extend(tool(incident))

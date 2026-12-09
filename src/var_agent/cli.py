@@ -19,7 +19,6 @@ def analyze(
     incident_file: Path = typer.Argument(..., help="Path to a JSON file with a structured Incident")
 ) -> None:
     """Run the full agent on one incident and print the resulting Decision as JSON."""
-
     settings = get_settings()
     incident = Incident.model_validate_json(incident_file.read_text(encoding="utf-8"))
     retriever = LawRetriever(model_name=settings.embedding_model)
@@ -31,7 +30,6 @@ def analyze(
 @app.command()
 def eval() -> None:
     """Run the evaluation harness (baselines + full agent) over data/eval/cases.jsonl."""
-
     from var_agent.evaluation.metrics import format_report
     from var_agent.evaluation.run_eval import run_evaluation
 
@@ -42,7 +40,6 @@ def eval() -> None:
 @app.command()
 def serve(host: str = "0.0.0.0", port: int = 8000, reload: bool = False) -> None:
     """Run the FastAPI app (serves both the API under /api and the static frontend)."""
-
     import uvicorn
 
     uvicorn.run("var_agent.api.app:app", host=host, port=port, reload=reload)

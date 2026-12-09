@@ -30,7 +30,10 @@ class SentenceTransformerEmbedder:
             getattr(self._model, "get_embedding_dimension", None)
             or self._model.get_sentence_embedding_dimension
         )
-        self.dimension = get_dim()
+        dimension = get_dim()
+        if dimension is None:
+            raise RuntimeError(f"model {model_name!r} does not report an embedding dimension")
+        self.dimension: int = int(dimension)
 
     def embed(self, texts: list[str]) -> np.ndarray:
         vectors = self._model.encode(texts, convert_to_numpy=True, normalize_embeddings=True)
@@ -61,7 +64,6 @@ class HashingEmbedder:
 
 
 def build_embedder(model_name: str) -> Embedder:
-
     try:
         return SentenceTransformerEmbedder(model_name)
     except Exception as exc:  # noqa: BLE001

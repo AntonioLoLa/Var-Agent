@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Protocol, TypeVar
+from typing import Protocol
 
 from pydantic import BaseModel, ValidationError
-
-T = TypeVar("T", bound=BaseModel)
 
 
 class LLMProvider(Protocol):
@@ -18,7 +16,7 @@ class StructuredGenerationError(RuntimeError):
     """No schema-valid output after all retries."""
 
 
-def generate_structured(
+def generate_structured[T: BaseModel](
     provider: LLMProvider,
     system_prompt: str,
     user_prompt: str,
@@ -27,7 +25,7 @@ def generate_structured(
 ) -> T:
     last_error: Exception | None = None
     prompt = user_prompt
-    for attempt in range(max_retries + 1):
+    for _ in range(max_retries + 1):
         raw = provider.complete_json(system_prompt, prompt)
         try:
             return schema.model_validate_json(raw)

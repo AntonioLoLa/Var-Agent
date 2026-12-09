@@ -100,13 +100,12 @@ def validate_draft(
             )
         )
 
-    report = CriticReport(
+    return CriticReport(
         passed=not any(i.severity == "error" for i in issues),
         issues=issues,
         checked_claims=checked_claims,
         checked_law_citations=checked_law_citations,
     )
-    return report
 
 
 def format_feedback(report: CriticReport) -> str:

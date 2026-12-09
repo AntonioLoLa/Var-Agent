@@ -28,7 +28,7 @@ class FaissFlatIndex:
     def search(self, query: np.ndarray, top_k: int) -> list[tuple[int, float]]:
         query = np.ascontiguousarray(query.reshape(1, -1), dtype=np.float32)
         scores, indices = self._index.search(query, top_k)
-        return [(int(i), float(s)) for i, s in zip(indices[0], scores[0]) if i != -1]
+        return [(int(i), float(s)) for i, s in zip(indices[0], scores[0], strict=True) if i != -1]
 
 
 class NumpyBruteForceIndex:

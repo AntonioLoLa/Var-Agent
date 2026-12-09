@@ -11,22 +11,26 @@ from var_agent.retrieval.retriever import LawRetriever
 
 
 def get_settings(request: Request) -> Settings:
-    return request.app.state.settings
+    value: Settings = request.app.state.settings
+    return value
 
 
 def get_retriever(request: Request) -> LawRetriever:
-    return request.app.state.retriever
+    value: LawRetriever = request.app.state.retriever
+    return value
 
 
 def get_llm_provider(request: Request) -> LLMProvider:
-    return request.app.state.llm_provider
+    value: LLMProvider = request.app.state.llm_provider
+    return value
 
 
 def get_session_factory(request: Request) -> sessionmaker[Session]:
-    return request.app.state.session_factory
+    value: sessionmaker[Session] = request.app.state.session_factory
+    return value
 
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 RetrieverDep = Annotated[LawRetriever, Depends(get_retriever)]
 LLMProviderDep = Annotated[LLMProvider, Depends(get_llm_provider)]
-SessionFactoryDep = Annotated[sessionmaker, Depends(get_session_factory)]
+SessionFactoryDep = Annotated[sessionmaker[Session], Depends(get_session_factory)]

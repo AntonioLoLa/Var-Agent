@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class IncidentCategory(str, Enum):
+class IncidentCategory(StrEnum):
     """The four situations VAR may review under the IFAB protocol."""
 
     GOAL = "goal"
@@ -14,7 +14,7 @@ class IncidentCategory(str, Enum):
     MISTAKEN_IDENTITY = "mistaken_identity"
 
 
-class IncidentSubtype(str, Enum):
+class IncidentSubtype(StrEnum):
     """Selects the deterministic tools and law tags for an incident."""
 
     OFFSIDE = "offside"
@@ -30,7 +30,7 @@ class IncidentSubtype(str, Enum):
     OTHER = "other"
 
 
-class FactStatus(str, Enum):
+class FactStatus(StrEnum):
     """Epistemic status of a fact.
 
     OBSERVED comes from the incident input, INFERRED from a deterministic tool and UNKNOWN
@@ -42,7 +42,7 @@ class FactStatus(str, Enum):
     UNKNOWN = "unknown"
 
 
-class DecisionOutcome(str, Enum):
+class DecisionOutcome(StrEnum):
 
     CONFIRM_ORIGINAL_DECISION = "confirm_original_decision"
     OVERTURN_AWARD_GOAL = "overturn_award_goal"
@@ -56,13 +56,13 @@ class DecisionOutcome(str, Enum):
     INCONCLUSIVE = "inconclusive"
 
 
-class PlayerRole(str, Enum):
+class PlayerRole(StrEnum):
     ATTACKER = "attacker"
     DEFENDER = "defender"
     GOALKEEPER = "goalkeeper"
 
 
-class EvidenceSource(str, Enum):
+class EvidenceSource(StrEnum):
 
     INCIDENT_INPUT = "incident_input"
     DETERMINISTIC_TOOL = "deterministic_tool"

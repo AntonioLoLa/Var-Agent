@@ -35,11 +35,11 @@ class OllamaProvider:
             },
         )
         response.raise_for_status()
-        return response.json()["message"]["content"]
+        content: str = response.json()["message"]["content"]
+        return content
 
     def status(self) -> OllamaStatus:
         """Tell "server down" apart from "server up but model not pulled"."""
-
         try:
             response = self._client.get(f"{self._host}/api/tags", timeout=3.0)
         except httpx.HTTPError:
@@ -53,6 +53,5 @@ class OllamaProvider:
         )
 
     def is_reachable(self) -> bool:
-
         status = self.status()
         return status.server_up and status.model_available

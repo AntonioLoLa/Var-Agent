@@ -29,7 +29,7 @@ def score(
 
     per_case = [
         (case.case_id, case.expected_outcome, pred, case.expected_outcome == pred)
-        for case, pred in zip(cases, predictions)
+        for case, pred in zip(cases, predictions, strict=True)
     ]
     correct = sum(1 for *_rest, is_correct in per_case if is_correct)
     n = len(cases)

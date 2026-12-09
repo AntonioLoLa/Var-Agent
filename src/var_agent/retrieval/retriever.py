@@ -24,7 +24,6 @@ class LawRetriever:
         self, query: str, top_k: int = 4, tag_filter: str | None = None
     ) -> list[LawReference]:
         """`tag_filter` restricts candidates to laws tagged with the incident subtype."""
-
         query_vector = self._embedder.embed([query])[0]
         results = self._index.search(query_vector, top_k=max(top_k * 3, top_k))
 

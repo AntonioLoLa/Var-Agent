@@ -12,7 +12,6 @@ router = APIRouter(tags=["health"])
 @router.get("/health", response_model=HealthStatus)
 def health(settings: SettingsDep, llm: LLMProviderDep, retriever: RetrieverDep) -> HealthStatus:
     """`llm_provider` is fixed at startup; the `ollama_*` fields are a live probe."""
-
     probe = OllamaProvider(host=settings.ollama_host, model=settings.ollama_model)
     status = probe.status()
 
