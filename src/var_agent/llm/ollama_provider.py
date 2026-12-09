@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 
 import httpx
 
+from var_agent.llm.base import JsonSchema
+
 
 @dataclass
 class OllamaStatus:
@@ -20,7 +22,9 @@ class OllamaProvider:
         self._model = model
         self._client = httpx.Client(timeout=timeout)
 
-    def complete_json(self, system_prompt: str, user_prompt: str) -> str:
+    def complete_json(
+        self, system_prompt: str, user_prompt: str, json_schema: JsonSchema | None = None
+    ) -> str:
         response = self._client.post(
             f"{self._host}/api/chat",
             json={
@@ -29,9 +33,10 @@ class OllamaProvider:
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
-                "format": "json",
+                # A JSON Schema here turns into a decoding grammar: the model cannot leave it.
+                "format": json_schema or "json",
                 "stream": False,
-                "options": {"temperature": 0.1},
+                "options": {"temperature": 0},
             },
         )
         response.raise_for_status()
