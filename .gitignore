@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+data/var_agent.db
+data/faiss_index/
+data/*.index
+data/*.faiss
+.env
+*.log
+node_modules/
+.DS_Store
