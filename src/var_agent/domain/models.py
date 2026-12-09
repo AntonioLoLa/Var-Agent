@@ -132,6 +132,12 @@ class DraftReasoning(BaseModel):
     rationale: str = Field(
         description="Free-text explanation, must only reference cited facts/laws"
     )
+    correct_decision: str = Field(
+        default="", description="What the decision should be, e.g. 'goal stands'"
+    )
+    on_field_correct: bool | None = Field(
+        default=None, description="Whether the on-field decision matches the correct decision"
+    )
 
 
 class CriticIssue(BaseModel):

@@ -143,3 +143,15 @@ def test_outcome_outside_the_category_is_blocking():
     report = validate_draft(draft, EvidenceBundle(), [], category=IncidentCategory.DIRECT_RED_CARD)
     assert not report.passed
     assert "outcome_not_allowed_for_category" in {i.code for i in report.issues}
+
+
+def test_outcome_must_agree_with_on_field_assessment():
+    draft = DraftReasoning(
+        outcome=DecisionOutcome.OVERTURN_CANCEL_PENALTY,
+        confidence=0.9,
+        rationale="r",
+        on_field_correct=True,
+    )
+    report = validate_draft(draft, EvidenceBundle(), [])
+    assert "outcome_contradicts_on_field_assessment" in {i.code for i in report.issues}
+    assert not report.passed

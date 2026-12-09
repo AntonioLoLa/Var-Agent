@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from var_agent.domain.enums import IncidentCategory, allowed_outcomes
+from var_agent.domain.enums import DecisionOutcome, IncidentCategory, allowed_outcomes
 from var_agent.domain.models import (
     CriticIssue,
     CriticReport,
@@ -27,6 +27,21 @@ def validate_draft(
     category: IncidentCategory | None = None,
 ) -> CriticReport:
     issues: list[CriticIssue] = []
+    confirms = draft.outcome == DecisionOutcome.CONFIRM_ORIGINAL_DECISION
+    overturns = draft.outcome.value.startswith("overturn_")
+    if (draft.on_field_correct is True and overturns) or (
+        draft.on_field_correct is False and confirms
+    ):
+        issues.append(
+            CriticIssue(
+                code="outcome_contradicts_on_field_assessment",
+                message=(
+                    f"on_field_correct={draft.on_field_correct} but the outcome is "
+                    f"'{draft.outcome.value}'. If the referee was right, confirm the decision; "
+                    "if not, choose the overturn that corrects it."
+                ),
+            )
+        )
     if category is not None and draft.outcome not in allowed_outcomes(category):
         issues.append(
             CriticIssue(
