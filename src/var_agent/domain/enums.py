@@ -67,3 +67,29 @@ class EvidenceSource(StrEnum):
     INCIDENT_INPUT = "incident_input"
     DETERMINISTIC_TOOL = "deterministic_tool"
     LAW_RETRIEVAL = "law_retrieval"
+
+
+_ALLOWED_OUTCOMES: dict[IncidentCategory, tuple[DecisionOutcome, ...]] = {
+    IncidentCategory.GOAL: (
+        DecisionOutcome.OVERTURN_AWARD_GOAL,
+        DecisionOutcome.OVERTURN_DISALLOW_GOAL,
+    ),
+    IncidentCategory.PENALTY_DECISION: (
+        DecisionOutcome.OVERTURN_AWARD_PENALTY,
+        DecisionOutcome.OVERTURN_CANCEL_PENALTY,
+    ),
+    IncidentCategory.DIRECT_RED_CARD: (
+        DecisionOutcome.OVERTURN_UPGRADE_TO_RED,
+        DecisionOutcome.OVERTURN_DOWNGRADE_CARD,
+    ),
+    IncidentCategory.MISTAKEN_IDENTITY: (DecisionOutcome.OVERTURN_CORRECT_IDENTITY,),
+}
+
+
+def allowed_outcomes(category: IncidentCategory) -> list[DecisionOutcome]:
+    """Outcomes that make sense for a review category: its overturns, confirm or inconclusive."""
+    return [
+        DecisionOutcome.CONFIRM_ORIGINAL_DECISION,
+        *_ALLOWED_OUTCOMES[category],
+        DecisionOutcome.INCONCLUSIVE,
+    ]

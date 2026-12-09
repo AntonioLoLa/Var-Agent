@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from var_agent.domain.enums import IncidentCategory, allowed_outcomes
 from var_agent.domain.models import (
     CriticIssue,
     CriticReport,
@@ -23,8 +24,19 @@ def validate_draft(
     draft: DraftReasoning,
     evidence: EvidenceBundle,
     laws: list[LawReference],
+    category: IncidentCategory | None = None,
 ) -> CriticReport:
     issues: list[CriticIssue] = []
+    if category is not None and draft.outcome not in allowed_outcomes(category):
+        issues.append(
+            CriticIssue(
+                code="outcome_not_allowed_for_category",
+                message=(
+                    f"Outcome '{draft.outcome.value}' does not apply to a '{category.value}' review. "
+                    f"Allowed: {[o.value for o in allowed_outcomes(category)]}."
+                ),
+            )
+        )
     evidence_by_id = {e.evidence_id: e for e in evidence.items}
     law_ids = {law.law_id for law in laws}
 
