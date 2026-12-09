@@ -67,8 +67,9 @@ down: ## Stop the stack
 logs: ## Tail the stack logs
 	$(COMPOSE) logs -f
 
-docker-eval: ## Run the evaluation harness inside the stack
-	$(COMPOSE) --profile eval run --rm --build eval
+EVAL_ARGS ?= --split test --models llama3.2:3b,qwen2.5:7b --save
+docker-eval: ## Run the evaluation inside the stack (EVAL_ARGS="--split dev ...")
+	$(COMPOSE) --profile eval run --rm --build eval var-agent eval $(EVAL_ARGS)
 
 graph: ## Generate docs/graph/agent.mmd from the code and render it to PNG
 	mkdir -p docs/graph

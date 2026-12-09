@@ -13,7 +13,9 @@ COPY requirements.lock ./
 RUN pip install --no-cache-dir -r requirements.lock
 
 # Bake the embedding model in so containers never download it at runtime.
+# HF_HOME outside /root: containers run as the host user.
 ARG EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+ENV HF_HOME=/opt/huggingface
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('${EMBEDDING_MODEL}')"
 
 COPY pyproject.toml README.md ./

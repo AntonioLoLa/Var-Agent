@@ -39,6 +39,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       target: api
+    user: "${UID:-1000}:${GID:-1000}"
     environment: *app-env
     volumes:
       - ./data:/app/data
@@ -54,13 +55,14 @@ services:
       retries: 20
       start_period: 20s
 
-  # One-shot: `docker compose --profile eval run --rm eval`.
+  # One-shot: `make docker-eval EVAL_ARGS="--split dev"`.
   eval:
     build:
       context: .
       dockerfile: docker/Dockerfile
       target: eval
     profiles: ["eval"]
+    user: "${UID:-1000}:${GID:-1000}"
     environment: *app-env
     volumes:
       - ./data:/app/data
