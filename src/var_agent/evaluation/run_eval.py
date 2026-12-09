@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+from pydantic import BaseModel
+
 from var_agent.agent.graph import run_agent
 from var_agent.agent.prompts import SYSTEM_PROMPT
 from var_agent.config import EVAL_DIR, Settings, get_settings
+from var_agent.domain.enums import DecisionOutcome
 from var_agent.domain.models import Decision
 from var_agent.evaluation.baselines import (
     Predictor,
@@ -177,27 +179,78 @@ def render_markdown(run: EvalRun) -> str:
     return "\n".join(lines) + "\n"
 
 
+class CaseRecord(BaseModel):
+    case_id: str
+    tags: list[str]
+    expected: DecisionOutcome
+    predicted: DecisionOutcome | None
+    confidence: float | None
+    critic_passed: bool | None
+    revisions: int | None
+    latency_s: float | None
+    cited_law_ids: list[str]
+    error: str | None
+
+
+class EvalReport(BaseModel):
+    """What `--save` writes as JSON and the API serves."""
+
+    split: str | None
+    started_at: datetime
+    dataset_sha: str
+    prompt_sha: str
+    retrieval_recall: float
+    summaries: list[EvalSummary]
+    cases: dict[str, list[CaseRecord]]
+
+
+def to_report(run: EvalRun) -> EvalReport:
+    return EvalReport(
+        split=run.split,
+        started_at=run.started_at,
+        dataset_sha=run.dataset_sha,
+        prompt_sha=run.prompt_sha,
+        retrieval_recall=run.retrieval_recall,
+        summaries=run.summaries,
+        cases={
+            method: [
+                CaseRecord(
+                    case_id=r.case.case_id,
+                    tags=r.case.tags,
+                    expected=r.case.expected_outcome,
+                    predicted=r.predicted,
+                    confidence=r.confidence,
+                    critic_passed=r.critic_passed,
+                    revisions=r.revisions,
+                    latency_s=r.latency_s,
+                    cited_law_ids=r.cited_law_ids,
+                    error=r.error,
+                )
+                for r in rows
+            ]
+            for method, rows in run.results.items()
+        },
+    )
+
+
 def save_run(run: EvalRun, directory: Path = RESULTS_DIR) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     stem = f"{run.started_at:%Y%m%d-%H%M}-{run.split or 'all'}"
     report = directory / f"{stem}.md"
     report.write_text(render_markdown(run), encoding="utf-8")
-    per_case = {
-        method: [
-            {
-                "case_id": r.case.case_id,
-                "expected": r.case.expected_outcome.value,
-                "predicted": r.predicted.value if r.predicted else None,
-                "confidence": r.confidence,
-                "critic_passed": r.critic_passed,
-                "revisions": r.revisions,
-                "latency_s": r.latency_s,
-                "cited_law_ids": r.cited_law_ids,
-                "error": r.error,
-            }
-            for r in rows
-        ]
-        for method, rows in run.results.items()
-    }
-    (directory / f"{stem}.json").write_text(json.dumps(per_case, indent=2), encoding="utf-8")
+    (directory / f"{stem}.json").write_text(
+        to_report(run).model_dump_json(indent=2), encoding="utf-8"
+    )
     return report
+
+
+def latest_report(split: str | None, directory: Path | None = None) -> EvalReport | None:
+    """Newest saved report for `split`. Files from before this format are skipped."""
+    for path in sorted((directory or RESULTS_DIR).glob("*.json"), reverse=True):
+        try:
+            report = EvalReport.model_validate_json(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if report.split == split:
+            return report
+    return None
