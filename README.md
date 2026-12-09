@@ -258,7 +258,7 @@ paid services anywhere in this project.
 |---|---|---|
 | `VAR_AGENT_LLM_PROVIDER` | `ollama` | `ollama` or `fake`; auto-falls-back to `fake` if Ollama is unreachable |
 | `VAR_AGENT_OLLAMA_HOST` | `http://localhost:11434` | |
-| `VAR_AGENT_OLLAMA_MODEL` | `llama3.2:3b` | Any Ollama-served model works |
+| `VAR_AGENT_OLLAMA_MODEL` | `qwen2.5:7b` | Best model in the eval; any Ollama-served model works |
 | `VAR_AGENT_EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Falls back to a deterministic hashing embedder if unavailable |
 | `VAR_AGENT_DATABASE_URL` | `sqlite:///./data/var_agent.db` | |
 | `VAR_AGENT_MAX_REVISIONS` | `2` | Critic → reason loop cap before forcing `inconclusive` |

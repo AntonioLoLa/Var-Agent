@@ -5,7 +5,7 @@ x-ollama-image: &ollama-image ollama/ollama:0.33.2
 x-app-env: &app-env
   VAR_AGENT_LLM_PROVIDER: ${VAR_AGENT_LLM_PROVIDER:-ollama}
   VAR_AGENT_OLLAMA_HOST: http://ollama:11434
-  VAR_AGENT_OLLAMA_MODEL: ${VAR_AGENT_OLLAMA_MODEL:-llama3.2:3b}
+  VAR_AGENT_OLLAMA_MODEL: ${VAR_AGENT_OLLAMA_MODEL:-qwen2.5:7b}
   VAR_AGENT_DATABASE_URL: sqlite:////app/data/var_agent.db
 
 services:
