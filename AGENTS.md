@@ -1,0 +1,60 @@
+# AGENTS.md
+
+Guidance for coding agents (and humans) working in this repository.
+
+## What this is
+
+An agentic football VAR decision system. A structured incident goes through a LangGraph
+pipeline: deterministic Python evidence tools, local RAG over IFAB law excerpts, one LLM
+reasoning step (Ollama), and a deterministic critic that can reject the draft. Local-first:
+no paid APIs, no keys. `README.md` explains the design and reports results.
+
+## Commands
+
+```bash
+make setup           # uv venv (Python 3.12) + pinned deps (CPU-only torch) + editable install
+make lint            # ruff + black --check + mypy --strict (all three must pass)
+make format          # ruff --fix + black
+make test            # full suite, excluding tests marked `network`
+make coverage        # tests + coverage report
+make serve           # API + static frontend on :8000, auto-reload
+make analyze         # run the agent on examples/sample_incident.json (FILE=... to override)
+make eval            # agent vs baselines over data/eval/cases.jsonl
+make lock            # refreeze requirements.lock after changing dependencies
+```
+
+Everything runs through `.venv/bin/python`. Tests run fully offline: `FakeProvider` replaces
+Ollama and `HashingEmbedder` replaces the sentence-transformers model.
+
+### Tests
+
+Markers are strict and follow the folder (`tests/conftest.py` adds them): `unit` for
+`tests/unit`, `integration` for `tests/integration`. Mark anything needing live internet or a
+running Ollama as `network`; CI deselects it.
+
+## Architecture
+
+```
+classify_incident -> gather_evidence -> retrieve_laws -> reason <-> critic -> finalize
+```
+
+- **Only `reason` calls the LLM.** Margins and checklists live in `rules/engine.py`; the
+  critic (`critic/validator.py`) is plain Python. Keep it that way: a component that can
+  hallucinate cannot verify one that does.
+- **Every fact carries a `FactStatus`.** OBSERVED comes only from the incident input,
+  INFERRED only from a deterministic tool, UNKNOWN marks missing data. The LLM never adds facts.
+- **Ids are the grounding contract.** Prompts list evidence and laws as `id :: status :: text`
+  (`agent/prompts.py`); the critic rejects any cited id that was not provided. `FakeProvider`
+  parses the same format, so changing it means changing both.
+- **Graceful degradation.** Missing Ollama/model falls back to `FakeProvider`, a missing
+  embedding model to `HashingEmbedder`, missing faiss to numpy. Each fallback logs a warning.
+- **Domain models double as API schemas** (`domain/models.py`); there is no DTO layer.
+
+## Conventions
+
+- Code, commits and docs in English. Conventional commits, one per section, on a
+  `feat/`, `fix/`, `chore/` or `docs/` branch merged to `main` through a PR.
+- No boilerplate docstrings or comments: write one only when it explains a non-obvious *why*,
+  and keep it short.
+- `line-length = 100`, black-formatted, `mypy --strict` over `src/var_agent`.
+- Configuration comes from `VAR_AGENT_*` environment variables (`config.py`, `.env.example`).
