@@ -135,4 +135,5 @@ filterwarnings = ["ignore::DeprecationWarning"]
 source = ["src/var_agent"]
 
 [tool.coverage.report]
+fail_under = 85
 exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]

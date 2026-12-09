@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Lint and test (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: requirements.lock
+      - run: make setup
+      - run: make lint
+      - run: make coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+
+  frontend:
+    name: Typecheck, test and build (UI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: make frontend
+      - name: API types match docs/openapi.json
+        working-directory: frontend
+        run: npm run -s gen:types && git diff --exit-code src/api/schema.d.ts
+
+  docker:
+    name: Docker smoke test
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    env:
+      VAR_AGENT_LLM_PROVIDER: fake
+      OLLAMA_MODELS_TO_PULL: ""
+    steps:
+      - uses: actions/checkout@v4
+      # The containers run as this user and write the SQLite file into ./data.
+      - run: printf 'UID=%s\nGID=%s\n' "$(id -u)" "$(id -g)" > .env
+      - run: docker compose up -d --build --wait api frontend
+      - run: curl -fsS http://localhost:8080/api/health
+      - run: |
+          curl -fsS -X POST http://localhost:8080/api/incidents/analyze \
+            -H 'content-type: application/json' -d @examples/sample_incident.json \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['critic_report']['passed'], d; print(d['outcome'])"
+      - run: curl -fsS http://localhost:8080/ | grep -q '<div id="app">'
+      - if: failure()
+        run: docker compose logs api frontend
+      - if: always()
+        run: docker compose down -v

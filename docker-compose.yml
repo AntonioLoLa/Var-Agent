@@ -33,7 +33,8 @@ services:
     image: *ollama-image
     environment:
       OLLAMA_HOST: http://ollama:11434
-      OLLAMA_MODELS_TO_PULL: ${OLLAMA_MODELS_TO_PULL:-llama3.2:3b qwen2.5:7b}
+      # Set it empty to skip the pull (CI does, with the fake provider).
+      OLLAMA_MODELS_TO_PULL: ${OLLAMA_MODELS_TO_PULL-llama3.2:3b qwen2.5:7b}
     entrypoint: ["/bin/sh", "-c", "for m in $$OLLAMA_MODELS_TO_PULL; do ollama pull $$m || exit 1; done"]
     depends_on:
       ollama:
