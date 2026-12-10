@@ -26,13 +26,14 @@ def test_ollama_call_span_follows_genai_conventions(spans):
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         assert body["format"] == {"type": "object"}
+        assert body["options"]["num_ctx"] == 4096
         return httpx.Response(
             200,
             json={"message": {"content": "{}"}, "prompt_eval_count": 120, "eval_count": 30},
         )
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    provider = OllamaProvider(host="http://ollama", model="qwen2.5:7b", client=client)
+    provider = OllamaProvider(host="http://ollama", model="qwen2.5:7b", client=client, num_ctx=4096)
     assert provider.complete_json("s", "u", {"type": "object"}) == "{}"
 
     [span] = [s for s in spans.get_finished_spans() if s.name == "chat qwen2.5:7b"]
