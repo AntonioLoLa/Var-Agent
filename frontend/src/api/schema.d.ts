@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Health
-         * @description `llm_provider` is fixed at startup; the `ollama_*` fields are a live probe.
+         * @description `llm_provider` is fixed at startup; `ollama_*` is a live probe, null with the fake provider.
          */
         get: operations["health_api_health_get"];
         put?: never;

@@ -43,6 +43,8 @@ def test_health_endpoint(client: TestClient):
     body = response.json()
     assert body["status"] == "ok"
     assert body["laws_indexed"] > 0
+    # The fake provider is configured, so Ollama is not probed.
+    assert body["ollama_server_up"] is None
 
 
 def test_analyze_incident_returns_grounded_decision(client: TestClient):
