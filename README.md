@@ -29,14 +29,15 @@ same deterministic tools without an LLM, and never overturned a correct call in 
 run.** How it gets there, and where it fails, is below and in the
 [architecture decision records](docs/adr/).
 
-![A clear offside reviewed end to end](docs/img/ui-analyze.png)
+![A clear offside reviewed in the UI: the pitch with both offside lines, and the verdict](docs/img/ui-analyze.png)
 
 ## Why this exists
 
-Built to demonstrate AI Engineering competency: LLM orchestration, agentic workflows,
-tool calling, RAG, structured outputs, deterministic-vs-generative separation,
-hallucination control, evaluation against baselines, and local-first inference —
-reviewed the way a senior AI Engineer hiring panel would look at it.
+A VAR decision is a good test for an LLM system: the facts are partly measurable (where the
+attacker was), partly judgement (was the arm in an unnatural position), and the rules are
+written down. That makes it possible to give each job to the component that can do it
+reliably, to check the model's answer against what it was given, and to measure the whole
+thing against baselines that use no LLM at all.
 
 ## Quickstart
 
@@ -65,17 +66,62 @@ make frontend  # UI: npm ci, vue-tsc, vitest, vite build (Node 22)
 make help    # every command
 ```
 
+## Example
+
+`make analyze` runs the agent on [`examples/sample_incident.json`](examples/sample_incident.json):
+
+```json
+{
+  "match_minute": 63,
+  "category": "goal",
+  "subtype": "offside",
+  "description": "Striker runs through and scores from a defence-splitting pass.",
+  "on_field_decision": "goal awarded",
+  "signals": { "attacker_x": 87.5, "second_last_defender_x": 85.0, "attack_direction": "increasing" }
+}
+```
+
+The `Decision` it returns, trimmed:
+
+```json
+{
+  "outcome": "overturn_disallow_goal",
+  "confidence": 1.0,
+  "evidence_used": [{
+    "evidence_id": "ev_23d3619f24f0",
+    "source": "deterministic_tool",
+    "status": "inferred",
+    "summary": "Offside margin computed as +2.50 pitch-units (beyond the second-last defender)"
+  }],
+  "law_references": [
+    { "law_id": "law11_offside_position", "law_number": "Law 11", "title": "Offside — offside position" },
+    { "law_id": "law11_offside_offense", "law_number": "Law 11", "title": "Offside — when it becomes an offense" }
+  ],
+  "critic_report": { "passed": true, "issues": [], "checked_claims": 1, "checked_law_citations": 4 },
+  "revisions": 0,
+  "rationale": "…",
+  "trace": ["…one entry per graph node…"]
+}
+```
+
+The margin comes from the rule engine, not the model; the model only decides what it means
+under Law 11, and the critic checks that every id it cites was one it was given.
+
 ## Architecture
 
 ### The pipeline is a LangGraph state machine, not a chat loop
 
-![Agent graph](docs/graph/agent.png)
-
-Generated from the code with `make graph`, so it can't drift from the implementation.
-
+```mermaid
+flowchart LR
+    classify_incident --> gather_evidence --> retrieve_laws --> reason
+    reason --> critic
+    critic -. rejected .-> reason
+    critic -. passed or out of revisions .-> finalize
+    style reason fill:#ffc61a,stroke:#13201a,color:#13201a
 ```
-classify_incident → gather_evidence → retrieve_laws → reason ⇄ critic → finalize
-```
+
+Only the yellow node calls the LLM. `make graph` regenerates the graph from the code into
+[`docs/graph/`](docs/graph/), so the exported version can't drift from the implementation.
 
 | Node | Type | What it does |
 |---|---|---|
@@ -122,11 +168,10 @@ edge, not a prompt instruction.
   missing model download.
 - **Index**: FAISS `IndexFlatIP` over normalized vectors (cosine similarity), with a
   numpy brute-force fallback if `faiss` isn't installed (`retrieval/index.py`). The
-  law corpus is ~15 short entries — FAISS is used because it's the expected tool for
-  this kind of project, not because this corpus needs it; swapping in a much larger
-  corpus later requires no code changes.
+  law corpus is 21 short entries, so brute force would do; FAISS keeps the same code
+  working for a much larger corpus.
 - **Corpus**: `data/laws/laws_of_the_game.json` — hand-curated, paraphrased excerpts
-  of the IFAB Laws of the Game (Laws 3, 5, 11, 12, 14), each tagged with the incident
+  of the IFAB Laws of the Game (Laws 3, 5, 9, 11, 12, 14), each tagged with the incident
   subtype(s) it applies to for precise retrieval filtering. This is a demonstration
   corpus, not a legal reference.
 
@@ -150,16 +195,13 @@ line — the app never silently pretends a stub is a real model.
 
 ### Why the graph doesn't use LLM-driven tool-calling
 
-The brief asks for tool calling and agentic orchestration — this system has both,
-but the choice of *which* deterministic tool/law-tag applies to an incident is made
-by a cheap, reliable classifier (`classify_incident`), not by an extra LLM round-trip
-using native function-calling. Local, small, quantized models served through Ollama
-are inconsistent at multi-step tool selection, and the project's own priority order
-is **correctness > architecture > evaluation > maintainability > UI polish**. The
-orchestration is still fully agentic — a stateful, branching, self-correcting
-multi-step graph — it just doesn't spend a fragile LLM call on a decision Python can
-make deterministically. See `agent/nodes.py` for the in-code version of this
-rationale.
+The system calls tools, but the choice of *which* deterministic tool and law tag apply to
+an incident is made by a cheap, reliable classifier (`classify_incident`), not by an extra
+LLM round-trip using native function-calling. Small quantized models served through Ollama
+are inconsistent at multi-step tool selection, and the category of an incident already
+determines the tools. The graph is still stateful, branching and self-correcting; it just
+doesn't spend a fragile LLM call on a decision Python can make. The reasoning is recorded in
+[ADR 0001](docs/adr/0001-one-llm-step-in-a-fixed-graph.md).
 
 ### Observability
 
@@ -234,7 +276,7 @@ to the api service, so the browser sees one origin. The API types are generated 
   wrong-overturn charts against the baselines, accuracy by case tag, all metrics, and the
   misses of each method.
 
-![Evaluation](docs/img/ui-evaluation.png)
+![The evaluation page: the agent against three baselines on the held-out test set](docs/img/ui-evaluation.png)
 
 ### Evaluation
 
@@ -290,6 +332,14 @@ What moved the needle (measured on dev, `qwen2.5:7b`: 36% → 91%, 95% on a late
    outcome that contradicts that assessment.
 3. **Showing the tools' detail**, not just their one-line summary.
 
+### Tests and CI
+
+`make test` runs the whole suite offline: `FakeProvider` stands in for Ollama and the
+hashing embedder for the sentence-transformers model, so no network, GPU or model download is
+needed. CI ([`ci.yml`](.github/workflows/ci.yml)) runs ruff, black and `mypy --strict`, the
+tests with coverage (fails under 85%), the UI typecheck, tests and build, a check that the
+generated API types match `docs/openapi.json`, and a smoke test of the Docker images.
+
 ## Project layout
 
 ```
@@ -331,9 +381,8 @@ paid services anywhere in this project.
 
 - The law corpus is a small, paraphrased demonstration set, not the full Laws of the
   Game — do not use this for real refereeing decisions.
-- No video/image input — incidents are structured JSON (tracking-style signals +
-  text), matching the brief's phased plan (multimodal is explicitly out of scope
-  until every earlier phase is solid).
+- No video or image input: incidents are structured JSON (tracking-style signals and
+  text). Vision would come on top of the same pipeline, not instead of it.
 - Mistaken-identity handling is a single boolean signal (`carded_correct_player`),
   not full player re-identification from video — a stand-in for what a real computer
   vision component would supply.
@@ -347,9 +396,10 @@ paid services anywhere in this project.
   a critic check that the outcome agrees with decisive tool verdicts, and calibrating
   confidence on dev instead of trusting the model's number.
 - **Not deterministic.** Temperature 0 does not make Ollama deterministic on a GPU: two test
-  runs with the same prompt, data and model differed on 5 of 35 cases (77% vs 74%). The
-  same clear offside can occasionally come back as "confirm" with confidence 1.0; the critic
-  passes it because the draft is grounded, just wrong.
+  runs with the same prompt, data and model differed on 5 of 35 cases (77% vs 74%). Even the
+  sample offside above sometimes comes back as "confirm" with confidence 1.0; the critic
+  passes it because the draft is grounded, just wrong. That is the case for the
+  tool-agreement check listed above.
 - `llama3.2:3b` does not hold the procedure: it is listed to show the effect of model
   size, not as a usable configuration.
 
