@@ -224,10 +224,11 @@ to the api service, so the browser sees one origin. The API types are generated 
 `docs/openapi.json` (`openapi-typescript`), so a backend change that breaks the UI fails
 `vue-tsc`.
 
-- **Analyze:** pick one of the 57 labelled incidents (or edit the JSON) and run the review.
-  Shows the incident with its signals (offside lines drawn on a pitch), the verdict and
-  confidence, whether it matches the label, the evidence grouped by fact status, the laws
-  cited, the critic report, the node-by-node trace and a link to the trace in SigNoz.
+- **Review:** pick one of the 57 labelled incidents, filtered by category, or edit its JSON,
+  and run the review. Shows the incident with its signals (offside lines drawn on a pitch),
+  the verdict and confidence, whether it matches the label, the route through the graph with
+  the node-by-node trace, the evidence grouped by fact status, the laws cited, the critic
+  report and a link to the trace in SigNoz.
 - **History:** every stored decision, each opening its full report.
 - **Evaluation:** the latest saved report for dev or test: headline tiles, accuracy and
   wrong-overturn charts against the baselines, accuracy by case tag, all metrics, and the
