@@ -22,7 +22,8 @@ make serve           # API on :8000, auto-reload (UI dev server: cd frontend && 
 make analyze         # run the agent on examples/sample_incident.json (FILE=... to override)
 make eval            # agent vs baselines over data/eval/cases.jsonl
 make lock            # refreeze requirements.lock after changing dependencies
-make up / down       # Docker stack: ollama (+ model pull), api, frontend (:8080) and SigNoz (:8085)
+make up / down       # Docker stack: ollama (+ model pull), laws, api, frontend (:8080) and SigNoz (:8085)
+make laws            # download the IFAB PDF and build the official law corpus (git-ignored)
 make docker-eval     # eval inside the stack (EVAL_ARGS="--split dev --models qwen2.5:7b")
 make graph           # regenerate docs/graph/agent.mmd + agent.png from the code
 make signoz-dashboard  # import observability/signoz/dashboards/*.json into SigNoz (:8085)
@@ -65,6 +66,9 @@ classify_incident -> gather_evidence -> retrieve_laws -> reason <-> critic -> fi
 - **Observability stays out of the nodes.** `agent/graph.py` wraps each node in a span and
   derives attributes from the state update it returns; LLM spans live in the provider and
   follow the OTel GenAI conventions. New span attributes go under `var_agent.*`.
+- **The official law text is never committed.** The IFAB booklet may not be reproduced, so
+  `retrieval/ifab.py` builds `data/laws/official/` locally from the pinned PDF. Tests use the
+  curated paraphrases; the eval requires the official corpus.
 - **Domain models double as API schemas** (`domain/models.py`); there is no DTO layer.
 
 ## Conventions

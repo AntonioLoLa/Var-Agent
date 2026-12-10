@@ -10,7 +10,7 @@ COMPOSE := docker compose -f docker-compose.yml \
 	$(if $(shell docker info 2>/dev/null | grep -q nvidia && echo y),-f docker-compose.gpu.yml)
 
 .PHONY: help setup lock lint format typecheck test test-unit test-integration coverage \
-        serve analyze eval up down logs docker-eval graph signoz-dashboard openapi frontend clean
+        serve analyze eval up down logs laws docker-eval graph signoz-dashboard openapi frontend clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -68,6 +68,9 @@ logs: ## Tail the stack logs
 	$(COMPOSE) logs -f
 
 EVAL_ARGS ?= --split test --models llama3.2:3b,qwen2.5:7b --save
+laws: ## Download the IFAB Laws of the Game PDF and build the official law corpus
+	$(COMPOSE) run --rm --build --no-deps laws var-agent laws
+
 docker-eval: ## Run the evaluation inside the stack (EVAL_ARGS="--split dev ...")
 	$(COMPOSE) --profile eval run --rm --build eval var-agent eval $(EVAL_ARGS)
 

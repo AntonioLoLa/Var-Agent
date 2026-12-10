@@ -20,7 +20,9 @@ from var_agent.retrieval.retriever import LawRetriever
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = get_settings()
     app.state.settings = settings
-    app.state.retriever = LawRetriever(model_name=settings.embedding_model)
+    app.state.retriever = LawRetriever(
+        model_name=settings.embedding_model, top_k=settings.retrieval_top_k
+    )
     app.state.llm_provider = build_llm_provider(settings)
     app.state.session_factory = make_session_factory(settings.database_url)
     yield

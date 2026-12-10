@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -14,6 +15,8 @@ from opentelemetry.trace import SpanKind
 from var_agent.llm.base import JsonSchema
 from var_agent.observability import llm_duration, token_usage, tracer
 
+logger = logging.getLogger(__name__)
+
 
 @dataclass
 class OllamaStatus:
@@ -24,10 +27,16 @@ class OllamaStatus:
 
 class OllamaProvider:
     def __init__(
-        self, host: str, model: str, timeout: float = 120.0, client: httpx.Client | None = None
+        self,
+        host: str,
+        model: str,
+        timeout: float = 120.0,
+        client: httpx.Client | None = None,
+        num_ctx: int = 8192,
     ) -> None:
         self._host = host.rstrip("/")
         self._model = model
+        self._num_ctx = num_ctx
         self._client = client or httpx.Client(timeout=timeout)
 
     # No-op unless LANGSMITH_TRACING=true and LANGSMITH_API_KEY are set.
@@ -51,6 +60,10 @@ class OllamaProvider:
             output_tokens = int(body.get("eval_count", 0))
             span.set_attribute("gen_ai.usage.input_tokens", input_tokens)
             span.set_attribute("gen_ai.usage.output_tokens", output_tokens)
+            if input_tokens >= self._num_ctx:
+                logger.warning(
+                    "Prompt filled the %d-token context: Ollama truncated it.", self._num_ctx
+                )
             token_usage.record(input_tokens, {**attributes, "gen_ai.token.type": "input"})
             token_usage.record(output_tokens, {**attributes, "gen_ai.token.type": "output"})
             if (run := get_current_run_tree()) is not None:
@@ -72,7 +85,8 @@ class OllamaProvider:
                 # A JSON Schema here turns into a decoding grammar: the model cannot leave it.
                 "format": json_schema or "json",
                 "stream": False,
-                "options": {"temperature": 0},
+                # A decision is a few hundred tokens; the cap stops a model stuck in a loop.
+                "options": {"temperature": 0, "num_ctx": self._num_ctx, "num_predict": 1024},
             },
         )
         response.raise_for_status()

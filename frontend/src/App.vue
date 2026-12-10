@@ -35,7 +35,7 @@ function modelLabel(h: HealthStatus): string {
       </nav>
       <span v-if="health" class="health" :class="health.ollama_model_available ? 'ok' : 'warn'">
         <span class="dot" aria-hidden="true" />
-        {{ modelLabel(health) }} · {{ health.laws_indexed }} laws indexed
+        {{ modelLabel(health) }} · {{ health.laws_indexed }} law sections
       </span>
       <span v-else-if="healthError" class="health bad"><span class="dot" aria-hidden="true" /> API unreachable</span>
     </div>
@@ -44,6 +44,7 @@ function modelLabel(h: HealthStatus): string {
     <RouterView />
   </main>
   <footer>
-    Decision support only: the referee decides. Law excerpts paraphrase the IFAB Laws of the Game.
+    Decision support only: the referee decides.
+    <template v-if="health">Law text: {{ health.law_corpus }}.</template>
   </footer>
 </template>

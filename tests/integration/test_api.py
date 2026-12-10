@@ -43,6 +43,7 @@ def test_health_endpoint(client: TestClient):
     body = response.json()
     assert body["status"] == "ok"
     assert body["laws_indexed"] > 0
+    assert body["law_corpus"] == "Curated paraphrases (fallback)"
     # The fake provider is configured, so Ollama is not probed.
     assert body["ollama_server_up"] is None
 

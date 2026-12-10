@@ -640,6 +640,16 @@
             "type": "string",
             "title": "Prompt Sha"
           },
+          "law_corpus": {
+            "type": "string",
+            "title": "Law Corpus",
+            "default": "Curated paraphrases (fallback)"
+          },
+          "retrieval_top_k": {
+            "type": "integer",
+            "title": "Retrieval Top K",
+            "default": 4
+          },
           "retrieval_recall": {
             "type": "number",
             "title": "Retrieval Recall"
@@ -668,6 +678,8 @@
           "started_at",
           "dataset_sha",
           "prompt_sha",
+          "law_corpus",
+          "retrieval_top_k",
           "retrieval_recall",
           "summaries",
           "cases"
@@ -989,6 +1001,10 @@
           "laws_indexed": {
             "type": "integer",
             "title": "Laws Indexed"
+          },
+          "law_corpus": {
+            "type": "string",
+            "title": "Law Corpus"
           }
         },
         "type": "object",
@@ -998,7 +1014,8 @@
           "ollama_server_up",
           "ollama_model_available",
           "ollama_available_models",
-          "laws_indexed"
+          "laws_indexed",
+          "law_corpus"
         ],
         "title": "HealthStatus"
       },
@@ -1226,6 +1243,18 @@
             "title": "Snippet",
             "description": "The retrieved excerpt actually shown to the LLM"
           },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page",
+            "description": "Page in the IFAB booklet, if official"
+          },
           "score": {
             "type": "number",
             "title": "Score",
@@ -1239,6 +1268,7 @@
           "law_number",
           "title",
           "snippet",
+          "page",
           "score"
         ],
         "title": "LawReference"

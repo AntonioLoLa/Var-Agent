@@ -17,3 +17,5 @@ node_modules/
 .coverage
 coverage.xml
 htmlcov/
+# Official IFAB text: downloaded and built locally, not redistributable.
+data/laws/official/

@@ -19,7 +19,9 @@ def build_llm_provider(settings: Settings) -> LLMProvider:
     if settings.llm_provider != "ollama":
         raise ValueError(f"Unknown VAR_AGENT_LLM_PROVIDER: {settings.llm_provider!r}")
 
-    provider = OllamaProvider(host=settings.ollama_host, model=settings.ollama_model)
+    provider = OllamaProvider(
+        host=settings.ollama_host, model=settings.ollama_model, num_ctx=settings.ollama_num_ctx
+    )
     status = provider.status()
     if not status.server_up:
         logger.warning(

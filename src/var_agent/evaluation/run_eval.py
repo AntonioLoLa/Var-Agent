@@ -30,6 +30,7 @@ from var_agent.llm.base import LLMProvider
 from var_agent.llm.fake_provider import FakeProvider
 from var_agent.llm.ollama_provider import OllamaProvider
 from var_agent.retrieval.retriever import LawRetriever
+from var_agent.rules.laws_catalog import CURATED_SOURCE
 
 RESULTS_DIR = EVAL_DIR / "results"
 
@@ -39,6 +40,8 @@ class EvalRun:
     split: str | None
     dataset_sha: str
     prompt_sha: str
+    law_corpus: str
+    retrieval_top_k: int
     retrieval_recall: float
     results: dict[str, list[CaseResult]]
     summaries: list[EvalSummary]
@@ -53,7 +56,9 @@ def build_eval_provider(model: str, settings: Settings) -> LLMProvider:
     """Unlike the app, never fall back to the stub: a report must name the model it measured."""
     if model == "fake":
         return FakeProvider()
-    provider = OllamaProvider(host=settings.ollama_host, model=model)
+    provider = OllamaProvider(
+        host=settings.ollama_host, model=model, num_ctx=settings.ollama_num_ctx
+    )
     status = provider.status()
     if not status.server_up:
         raise RuntimeError(f"Ollama is not reachable at {settings.ollama_host}")
@@ -122,7 +127,9 @@ def run_evaluation(
         "baseline/rule_only": _run_baseline(cases, rule_only_baseline),
     }
 
-    retriever = retriever or LawRetriever(model_name=settings.embedding_model)
+    retriever = retriever or LawRetriever(
+        model_name=settings.embedding_model, top_k=settings.retrieval_top_k
+    )
     for model in models or []:
         llm = build_eval_provider(model, settings)
         results[f"agent/{model}"] = _run_agent(cases, retriever, llm, settings)
@@ -132,6 +139,8 @@ def run_evaluation(
         split=split,
         dataset_sha=_sha(path.read_text(encoding="utf-8")),
         prompt_sha=_sha(SYSTEM_PROMPT),
+        law_corpus=retriever.corpus.source,
+        retrieval_top_k=retriever.top_k,
         retrieval_recall=retrieval_recall(cases, retrieved),
         results=results,
         summaries=[summarize(method, rows) for method, rows in results.items()],
@@ -145,7 +154,8 @@ def render_markdown(run: EvalRun) -> str:
         "",
         f"- split: `{run.split or 'all'}` ({run.summaries[0].n} cases)",
         f"- dataset sha: `{run.dataset_sha}`, system prompt sha: `{run.prompt_sha}`",
-        f"- law retrieval recall@4: {run.retrieval_recall:.0%}",
+        f"- law corpus: {run.law_corpus}",
+        f"- law retrieval recall@{run.retrieval_top_k}: {run.retrieval_recall:.0%}",
         "",
         "## Summary",
         "",
@@ -197,6 +207,9 @@ class EvalReport(ApiModel):
     started_at: datetime
     dataset_sha: str
     prompt_sha: str
+    # Reports saved before the official corpus existed were scored on the paraphrases.
+    law_corpus: str = CURATED_SOURCE
+    retrieval_top_k: int = 4
     retrieval_recall: float
     summaries: list[EvalSummary]
     cases: dict[str, list[CaseRecord]]
@@ -208,6 +221,8 @@ def to_report(run: EvalRun) -> EvalReport:
         started_at=run.started_at,
         dataset_sha=run.dataset_sha,
         prompt_sha=run.prompt_sha,
+        law_corpus=run.law_corpus,
+        retrieval_top_k=run.retrieval_top_k,
         retrieval_recall=run.retrieval_recall,
         summaries=run.summaries,
         cases={
