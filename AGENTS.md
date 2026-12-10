@@ -22,7 +22,7 @@ make serve           # API on :8000, auto-reload (UI dev server: cd frontend && 
 make analyze         # run the agent on examples/sample_incident.json (FILE=... to override)
 make eval            # agent vs baselines over data/eval/cases.jsonl
 make lock            # refreeze requirements.lock after changing dependencies
-make up / down       # Docker stack: ollama (+ model pull) and api, waits until healthy
+make up / down       # Docker stack: ollama (+ model pull), api, frontend (:8080) and SigNoz (:8085)
 make docker-eval     # eval inside the stack (EVAL_ARGS="--split dev --models qwen2.5:7b")
 make graph           # regenerate docs/graph/agent.mmd + agent.png from the code
 make signoz-dashboard  # import observability/signoz/dashboards/*.json into SigNoz (:8085)
