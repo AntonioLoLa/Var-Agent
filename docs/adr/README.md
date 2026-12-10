@@ -12,3 +12,4 @@ and what it costs. Newest last.
 | [0005](0005-evaluation-protocol.md) | Evaluate against baselines on a frozen test split |
 | [0006](0006-opentelemetry-and-signoz.md) | OpenTelemetry to a self-hosted SigNoz; LangSmith optional |
 | [0007](0007-frontend-container-typed-from-openapi.md) | A separate frontend container, typed from the OpenAPI spec |
+| [0008](0008-official-laws-corpus.md) | Retrieve from the official Laws of the Game, built locally |

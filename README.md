@@ -24,9 +24,9 @@ Incident (JSON) → classify → gather evidence (Python) → retrieve laws (RAG
                                                      (loop on failed verification)
 ```
 
-**On the held-out test set the agent (`qwen2.5:7b`, local) scores 74-77% against 43% for the
-same deterministic tools without an LLM, and never overturned a correct call in the latest
-run.** How it gets there, and where it fails, is below and in the
+**Reading the official IFAB Laws of the Game 2026/27, the agent (`qwen2.5:7b`, local) gets 77%
+of the held-out test incidents right, against 43% for the same deterministic tools without an
+LLM.** How it gets there, and where it fails, is below and in the
 [architecture decision records](docs/adr/).
 
 ![A clear offside reviewed in the UI: the pitch with both offside lines, and the verdict](docs/img/ui-analyze.png)
@@ -44,8 +44,8 @@ thing against baselines that use no LLM at all.
 Everything runs in Docker. With an NVIDIA GPU, Ollama uses it automatically.
 
 ```bash
-make up      # ollama + model pull + api + frontend + SigNoz, waits until healthy
-             # (the first run pulls ~7 GB of models)
+make up      # ollama + model pull + official laws + api + frontend + SigNoz, waits until
+             # healthy (the first run pulls ~7 GB of models and the 23 MB IFAB PDF)
 # → UI:       http://localhost:8080
 # → API docs: http://localhost:8000/docs
 # → SigNoz:   http://localhost:8085
@@ -88,16 +88,16 @@ The `Decision` it returns, trimmed:
   "outcome": "overturn_disallow_goal",
   "confidence": 1.0,
   "evidence_used": [{
-    "evidence_id": "ev_23d3619f24f0",
+    "evidence_id": "ev_440641a916bc",
     "source": "deterministic_tool",
     "status": "inferred",
     "summary": "Offside margin computed as +2.50 pitch-units (beyond the second-last defender)"
   }],
   "law_references": [
-    { "law_id": "law11_offside_position", "law_number": "Law 11", "title": "Offside — offside position" },
-    { "law_id": "law11_offside_offense", "law_number": "Law 11", "title": "Offside — when it becomes an offense" }
+    { "law_id": "law11_offside_offence_1", "law_number": "Law 11", "title": "Offside — Offside offence (1/3)", "page": 109 },
+    { "law_id": "law11_offences_and_sanctions_1", "law_number": "Law 11", "title": "Offside — Offences and sanctions (1/2)", "page": 111 }
   ],
-  "critic_report": { "passed": true, "issues": [], "checked_claims": 1, "checked_law_citations": 4 },
+  "critic_report": { "passed": true, "issues": [], "checked_claims": 2, "checked_law_citations": 2 },
   "revisions": 0,
   "rationale": "…",
   "trace": ["…one entry per graph node…"]
@@ -105,7 +105,8 @@ The `Decision` it returns, trimmed:
 ```
 
 The margin comes from the rule engine, not the model; the model only decides what it means
-under Law 11, and the critic checks that every id it cites was one it was given.
+under Law 11, and the critic checks that every id it cites was one it was given. `law_references`
+holds the sections it cited, out of the six retrieved, with their page in the IFAB booklet.
 
 ## Architecture
 
@@ -127,7 +128,7 @@ Only the yellow node calls the LLM. `make graph` regenerates the graph from the 
 |---|---|---|
 | `classify_incident` | deterministic | Reads the incident's category/subtype, decides which deterministic tools and law tags apply. No LLM call. |
 | `gather_evidence` | deterministic | Runs the relevant rule-engine calculator(s) (`rules/engine.py`) — offside margin, handball checklist, DOGSO criteria, serious-foul-play flags, identity check — and lifts the incident's own `observed_facts` into evidence. **No LLM call, no hallucination surface.** |
-| `retrieve_laws` | RAG | Embeds a query from the incident and searches a local FAISS index over a curated IFAB Laws of the Game excerpt corpus (`data/laws/laws_of_the_game.json`), filtered by incident subtype. |
+| `retrieve_laws` | RAG | Embeds a query from the incident and ranks the sections of the official IFAB Laws of the Game that apply to its subtype, keeping the top 6. |
 | `reason` | LLM | The **only** LLM call. Given the evidence + law excerpts (and, on a retry, the critic's feedback), produces a structured `DraftReasoning` (Pydantic-validated JSON): outcome, confidence, claimed facts (each tagged with an evidence id + status), law citations, rationale. |
 | `critic` | deterministic | Independently re-checks the draft: every claimed fact must cite a real evidence id with the *correct* status; every law citation must be one that was actually retrieved; a decisive outcome must be backed by at least one claim; low confidence on a decisive outcome is flagged. No LLM call — a critic that can itself hallucinate isn't a critic. |
 | `finalize` | deterministic | Assembles the `Decision`: evidence actually cited, laws actually cited, an observed/inferred/unknown fact breakdown, the critic report, and the full step-by-step trace. If the critic still hasn't passed after `max_revisions` loops, the outcome is forced to `inconclusive` rather than returned ungrounded. |
@@ -157,8 +158,36 @@ edge, not a prompt instruction.
    (`llm/base.py::generate_structured`, with one automatic retry feeding the
    validation error back to the model), and once by the critic's semantic checks.
 
-### RAG
+### RAG over the official Laws of the Game
 
+The law text comes from the IFAB's own PDF, not from summaries. The booklet says it "may not be
+reproduced or translated in whole or in part" without the IFAB's permission, so the repository
+holds the code that builds the corpus, never the text: `make up` (or `make laws`) downloads the
+2026/27 edition and builds it locally into `data/laws/official/`, which git ignores.
+
+- **Ingestion** (`retrieval/ifab.py`): the download is pinned by sha256, so a new edition fails
+  loudly instead of shifting page ranges. `pypdf` extracts Laws 3, 5, 9, 11, 12 and 14 and the
+  VAR protocol; running headers, page numbers, cover pages and illustration labels are dropped,
+  and lines are reflowed into paragraphs with one bullet per line.
+- **Chunking follows the structure of the Laws**, not a character count: one chunk per numbered
+  section ("11.2 Offside offence"), per listed sub-heading ("Handling the ball", "Denying a goal
+  or an obvious goal-scoring opportunity", the four reviewable VAR categories) and per
+  introduction, which holds rules such as when a penalty kick is awarded. Sections over 1,400
+  characters are split on paragraph boundaries, and a list always stays with the sentence that
+  introduces it. Tables that do not survive extraction are left out. The result is 84 chunks,
+  each with a stable id (`law12_handling_1`), its title and its page in the booklet.
+- **Tags**: each incident subtype maps to the chunks that rule on it, by id prefix (`offside` →
+  Law 11, VAR "goal/no goal" and the VAR principles). The VAR principles, which allow a change
+  only for a "clear and obvious error", are tagged for every subtype.
+- **Retrieval** ranks the whole corpus and filters by tag before keeping the top 6, so a
+  relevant section never falls below a top-k cut-off taken before filtering.
+- **What the switch found**: the paraphrased corpus used before stated handball exceptions
+  ("arm close to the body", "supporting a fall") that the 2026/27 text no longer spells out;
+  it now leaves them to whether the arm position is "justifiable by the player's body
+  movement". Three eval cases were relabelled to cite that wording.
+- **Fallback**: without the official corpus the system uses `data/laws/laws_of_the_game.json`,
+  21 short paraphrases, and says so in `/api/health`, the UI and the logs. Tests use it so they
+  run offline; the eval refuses it.
 - **Embeddings**: `sentence-transformers/all-MiniLM-L6-v2` (384-dim, CPU, no API key),
   loaded lazily. If the model can't be loaded (no network, first run without the
   weights cached), the system logs a warning and falls back to a deterministic
@@ -168,12 +197,10 @@ edge, not a prompt instruction.
   missing model download.
 - **Index**: FAISS `IndexFlatIP` over normalized vectors (cosine similarity), with a
   numpy brute-force fallback if `faiss` isn't installed (`retrieval/index.py`). The
-  law corpus is 21 short entries, so brute force would do; FAISS keeps the same code
-  working for a much larger corpus.
-- **Corpus**: `data/laws/laws_of_the_game.json` — hand-curated, paraphrased excerpts
-  of the IFAB Laws of the Game (Laws 3, 5, 9, 11, 12, 14), each tagged with the incident
-  subtype(s) it applies to for precise retrieval filtering. This is a demonstration
-  corpus, not a legal reference.
+  corpus has 84 chunks, so brute force would do; FAISS keeps the same code working for the
+  whole booklet.
+- **Context window**: Ollama truncates a prompt longer than its context without an error, so
+  the provider sets `num_ctx` (8,192 tokens) and logs a warning if a prompt fills it.
 
 ### LLM provider abstraction
 
@@ -299,25 +326,30 @@ report shows *where* a method fails:
 model passed in `--models`. Beyond accuracy and macro-F1 it reports **wrong overturns**
 (VAR intervening when it shouldn't, the costliest error) separately from **missed
 overturns**, confidence calibration (ECE), critic pass rate, revisions, law retrieval
-recall@4, citation recall and latency. An unavailable model makes the eval fail instead of
-falling back to the stub, so a report always names the model it measured.
+recall, citation recall and latency. An unavailable model or a missing official corpus makes
+the eval fail instead of falling back, so a report always names the model and the law text it
+measured.
 
 #### Results (held-out test, 35 cases)
 
-| method | accuracy | macro-F1 | wrong overturn | missed overturn | ECE | p50 latency |
-|---|---|---|---|---|---|---|
-| majority class | 37% | 0.06 | 0% | 100% | - | - |
-| rule_only | 43% | 0.23 | 18% | 61% | - | - |
-| agent, `llama3.2:3b` | 40% / 40% | 0.43 / 0.47 | 35% / 35% | 17% / 28% | 0.44 / 0.38 | 2.2 s |
-| **agent, `qwen2.5:7b`** | **77% / 74%** | **0.72 / 0.64** | **6% / 0%** | 28% / 39% | 0.25 / 0.29 | 3.4 s |
+Official IFAB text, run `20261210-1955-test`:
 
-Agent rows show two runs with the same prompt, dataset and model (`20261209-2016-test` and
-`20261209-2117-test`). Temperature 0 does not make Ollama deterministic on a GPU: 5 of the
-35 cases changed outcome between the runs, so differences of a few points are noise at this
-sample size. The gap to the baselines is not.
+| method | accuracy | macro-F1 | wrong overturn | missed overturn | ECE | law recall@6 | p50 latency |
+|---|---|---|---|---|---|---|---|
+| majority class | 37% | 0.06 | 0% | 100% | - | - | - |
+| rule_only | 43% | 0.23 | 18% | 61% | - | - | - |
+| agent, `llama3.2:3b` | 43% | 0.45 | 53% | 39% | 0.47 | 97% | 3.1 s |
+| **agent, `qwen2.5:7b`** | **77%** | **0.67** | 6% | **17%** | 0.28 | 97% | 4.8 s |
 
-On `text_only` cases the 7B agent gets 17/19 and 15/19 against 3/19 for `rule_only`: that is
-what the LLM adds. Full reports, per tag and per miss, are in
+Against the paraphrased corpus (runs `20261209-2016-test` and `20261209-2117-test`, recall@4
+91%), `qwen2.5:7b` scored 77% and 74% with 6% and 0% wrong overturns but missed 28-39% of the
+overturns it should have made; with the official text it misses 17%. The longer law text
+costs about 1.4 s per decision. Temperature 0 does not make Ollama deterministic on a GPU: two
+runs with the same inputs differed on 5 of 35 cases, so differences of a few points are noise
+at this sample size. The gap to the baselines is not.
+
+On `text_only` cases the 7B agent gets 16/19 against 3/19 for `rule_only`: that is what the
+LLM adds. Full reports, per tag and per miss, are in
 [`data/eval/results/`](data/eval/results/).
 
 What moved the needle (measured on dev, `qwen2.5:7b`: 36% → 91%, 95% on a later run):
@@ -353,9 +385,9 @@ src/var_agent/
   api/            FastAPI app, routers, dependency wiring
   db/             SQLAlchemy models/session/repository (SQLite)
   evaluation/     Eval dataset loader, baselines, metrics, harness
-  cli.py          `var-agent analyze|eval|graph|openapi|serve`
+  cli.py          `var-agent analyze|eval|laws|graph|openapi|serve`
 data/
-  laws/           Local law knowledge base (RAG corpus)
+  laws/           Curated fallback corpus; official/ is built locally and git-ignored
   eval/           Synthetic labeled incidents
 frontend/         Vue 3 + TypeScript UI (Vite build served by nginx)
 tests/
@@ -373,14 +405,18 @@ paid services anywhere in this project.
 | `VAR_AGENT_LLM_PROVIDER` | `ollama` | `ollama` or `fake`; auto-falls-back to `fake` if Ollama is unreachable |
 | `VAR_AGENT_OLLAMA_HOST` | `http://localhost:11434` | |
 | `VAR_AGENT_OLLAMA_MODEL` | `qwen2.5:7b` | Best model in the eval; any Ollama-served model works |
+| `VAR_AGENT_OLLAMA_NUM_CTX` | `8192` | Context window; Ollama truncates longer prompts silently |
 | `VAR_AGENT_EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Falls back to a deterministic hashing embedder if unavailable |
+| `VAR_AGENT_LAW_CORPUS` | `auto` | `official`, `curated` or `auto` (official when built) |
+| `VAR_AGENT_RETRIEVAL_TOP_K` | `6` | Law sections passed to the LLM |
 | `VAR_AGENT_DATABASE_URL` | `sqlite:///./data/var_agent.db` | |
 | `VAR_AGENT_MAX_REVISIONS` | `2` | Critic → reason loop cap before forcing `inconclusive` |
 
 ## Known limitations / explicit non-goals
 
-- The law corpus is a small, paraphrased demonstration set, not the full Laws of the
-  Game — do not use this for real refereeing decisions.
+- The corpus covers the Laws that the incident types need (3, 5, 9, 11, 12, 14 and the VAR
+  protocol), not the whole booklet, and its illustrations are lost in extraction. This is
+  decision support for a demo, not a tool for real refereeing decisions.
 - No video or image input: incidents are structured JSON (tracking-style signals and
   text). Vision would come on top of the same pipeline, not instead of it.
 - Mistaken-identity handling is a single boolean signal (`carded_correct_player`),
@@ -392,9 +428,11 @@ paid services anywhere in this project.
 - The eval set is small (57 cases, labelled by one person) and synthetic: differences of
   one or two cases are noise. It measures reasoning over structured evidence, not vision.
 - The 7B agent sometimes **overrides the deterministic offside tool** (a +0.10 margin read
-  as onside) and is **overconfident** (mean confidence 0.92-0.97 at 74-77% accuracy). Next steps:
-  a critic check that the outcome agrees with decisive tool verdicts, and calibrating
-  confidence on dev instead of trusting the model's number.
+  as onside), **mixes up the direction of a card change** (three test misses ask to upgrade a
+  red card that should be downgraded) and is **overconfident** (mean confidence 0.93 at 77%
+  accuracy). Next steps: a critic check that the outcome agrees with decisive tool verdicts
+  and with the on-field call, and calibrating confidence on dev instead of trusting the
+  model's number.
 - **Not deterministic.** Temperature 0 does not make Ollama deterministic on a GPU: two test
   runs with the same prompt, data and model differed on 5 of 35 cases (77% vs 74%). Even the
   sample offside above sometimes comes back as "confirm" with confidence 1.0; the critic
@@ -407,7 +445,7 @@ paid services anywhere in this project.
 
 The main ones have their own records in [`docs/adr/`](docs/adr/): one LLM step in a fixed
 graph, a deterministic critic, constrained decoding, local-first, the evaluation protocol,
-observability, and the typed frontend. Smaller ones:
+observability, the typed frontend, and the official law corpus. Smaller ones:
 
 - **TypedDict for LangGraph state, Pydantic for its contents** — LangGraph merges
   dict updates natively; the values inside are still fully validated domain objects.
