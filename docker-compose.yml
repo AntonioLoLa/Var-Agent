@@ -41,12 +41,26 @@ services:
         condition: service_healthy
     restart: "no"
 
-  api:
+  # One-shot: builds the official law corpus from the IFAB PDF into ./data/laws/official.
+  # Without network it leaves the api on the curated paraphrases instead of blocking it.
+  laws:
     image: var-agent-api
-    build:
+    build: &api-build
       context: .
       dockerfile: docker/Dockerfile
       target: api
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./data:/app/data
+    command:
+      - sh
+      - -c
+      - var-agent laws || echo "Official corpus not built; the api uses the curated paraphrases."
+    restart: "no"
+
+  api:
+    image: var-agent-api
+    build: *api-build
     user: "${UID:-1000}:${GID:-1000}"
     environment: *app-env
     volumes:
@@ -54,6 +68,8 @@ services:
     ports:
       - "8000:8000"
     depends_on:
+      laws:
+        condition: service_completed_successfully
       ollama-pull:
         condition: service_completed_successfully
     healthcheck:
@@ -87,6 +103,8 @@ services:
     volumes:
       - ./data:/app/data
     depends_on:
+      laws:
+        condition: service_completed_successfully
       ollama-pull:
         condition: service_completed_successfully
 
