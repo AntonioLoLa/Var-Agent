@@ -22,7 +22,7 @@ const decision: Decision = {
     },
   ],
   law_references: [
-    { law_id: "law11_offside_position", law_number: "Law 11", title: "Offside", snippet: "…", score: 0.8 },
+    { law_id: "law11_offside_position", law_number: "Law 11", title: "Offside", snippet: "…", page: 109, score: 0.8 },
   ],
   fact_breakdown: { observed: [], inferred: ["Offside margin +2.50"], unknown: [] },
   critic_report: { passed: false, issues: [{ code: "uncited_law", message: "law99 was not provided", severity: "error" }], checked_claims: 1, checked_law_citations: 1 },
@@ -43,6 +43,7 @@ describe("DecisionReport", () => {
     expect(text).toContain("1 revision");
     expect(text).toContain("Label says: Confirm on-field decision");
     expect(text).toContain("law11_offside_position");
+    expect(text).toContain("page 109");
     expect(text).toContain("Uncited law");
     expect(wrapper.find("a[href$='/trace/" + "a".repeat(32) + "']").exists()).toBe(true);
   });

@@ -13,12 +13,17 @@ router = APIRouter(tags=["health"])
 def health(settings: SettingsDep, llm: LLMProviderDep, retriever: RetrieverDep) -> HealthStatus:
     """`llm_provider` is fixed at startup; `ollama_*` is a live probe, null with the fake provider."""
     health = HealthStatus(
-        status="ok", llm_provider=type(llm).__name__, laws_indexed=len(retriever._laws)
+        status="ok",
+        llm_provider=type(llm).__name__,
+        laws_indexed=len(retriever.corpus.entries),
+        law_corpus=retriever.corpus.source,
     )
     # Probing an absent Ollama host can take longer than the container healthcheck allows.
     if settings.llm_provider == "fake":
         return health
-    status = OllamaProvider(host=settings.ollama_host, model=settings.ollama_model).status()
+    status = OllamaProvider(
+        host=settings.ollama_host, model=settings.ollama_model, num_ctx=settings.ollama_num_ctx
+    ).status()
     health.ollama_server_up = status.server_up
     health.ollama_model_available = status.model_available
     health.ollama_available_models = status.available_models

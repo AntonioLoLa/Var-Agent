@@ -272,6 +272,16 @@ export interface components {
             dataset_sha: string;
             /** Prompt Sha */
             prompt_sha: string;
+            /**
+             * Law Corpus
+             * @default Curated paraphrases (fallback)
+             */
+            law_corpus: string;
+            /**
+             * Retrieval Top K
+             * @default 4
+             */
+            retrieval_top_k: number;
             /** Retrieval Recall */
             retrieval_recall: number;
             /** Summaries */
@@ -381,6 +391,8 @@ export interface components {
             ollama_available_models: string[] | null;
             /** Laws Indexed */
             laws_indexed: number;
+            /** Law Corpus */
+            law_corpus: string;
         };
         /** Incident */
         "Incident-Input": {
@@ -477,6 +489,11 @@ export interface components {
              * @description The retrieved excerpt actually shown to the LLM
              */
             snippet: string;
+            /**
+             * Page
+             * @description Page in the IFAB booklet, if official
+             */
+            page: number | null;
             /**
              * Score
              * @description Retriever similarity score

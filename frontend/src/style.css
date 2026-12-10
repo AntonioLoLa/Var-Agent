@@ -228,7 +228,8 @@ label.check { display: inline-flex; gap: 6px; align-items: center; font-size: 14
 .issues li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; }
 .laws li { padding: 10px 0; border-top: 1px solid var(--line); }
 .laws li:first-child { border-top: 0; padding-top: 0; }
-.laws p { margin: 4px 0; font-size: 14px; color: var(--muted); }
+.laws p { margin: 4px 0; font-size: 14px; color: var(--muted); white-space: pre-line; }
+.laws .law-source { font-size: 12px; }
 .law-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .law-number { font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--green); white-space: nowrap; }
 

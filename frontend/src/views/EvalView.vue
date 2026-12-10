@@ -94,7 +94,8 @@ const cases = computed(() => {
       <div :class="{ stale: loading }">
         <p class="meta">
           {{ dateTime(report.started_at) }} · {{ report.summaries[0]?.n }} cases · dataset
-          <code>{{ report.dataset_sha }}</code> · prompt <code>{{ report.prompt_sha }}</code>
+          <code>{{ report.dataset_sha }}</code> · prompt <code>{{ report.prompt_sha }}</code> ·
+          {{ report.law_corpus }}
         </p>
 
         <div v-if="top" class="tiles">
@@ -116,7 +117,7 @@ const cases = computed(() => {
           <div class="tile">
             <span class="tile-label">Right laws retrieved</span>
             <strong>{{ pct(report.retrieval_recall) }}</strong>
-            <small>expected laws among the 4 retrieved</small>
+            <small>expected laws among the {{ report.retrieval_top_k }} retrieved</small>
           </div>
           <div class="tile">
             <span class="tile-label">Time per decision</span>

@@ -21,3 +21,4 @@ class HealthStatus(ApiModel):
     ollama_model_available: bool | None = None
     ollama_available_models: list[str] | None = None
     laws_indexed: int
+    law_corpus: str

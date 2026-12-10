@@ -125,7 +125,10 @@ const evidenceByStatus = computed(() => {
               <strong>{{ law.title }}</strong>
             </div>
             <p>{{ law.snippet }}</p>
-            <code>{{ law.law_id }}</code>
+            <p class="law-source">
+              <code>{{ law.law_id }}</code>
+              <span v-if="law.page"> · page {{ law.page }}</span>
+            </p>
           </li>
         </ul>
       </article>
