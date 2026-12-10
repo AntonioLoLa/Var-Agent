@@ -53,7 +53,19 @@ jobs:
       - uses: actions/checkout@v4
       # The containers run as this user and write the SQLite file into ./data.
       - run: printf 'UID=%s\nGID=%s\n' "$(id -u)" "$(id -g)" > .env
-      - run: docker compose up -d --build --wait api frontend
+      - uses: docker/setup-buildx-action@v3
+      # Layer cache across runs: torch and the embedding model only rebuild when the lock changes.
+      - uses: docker/bake-action@v6
+        with:
+          source: .
+          files: docker-compose.yml
+          targets: api,frontend
+          load: true
+          set: |
+            *.cache-from=type=gha
+            *.cache-to=type=gha,mode=max
+      # Ollama isn't needed with the fake provider; skipping it avoids an 8 GB image pull.
+      - run: docker compose up -d --no-build --no-deps --wait api frontend
       - run: curl -fsS http://localhost:8080/api/health
       - run: |
           curl -fsS -X POST http://localhost:8080/api/incidents/analyze \
