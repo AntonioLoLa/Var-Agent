@@ -22,10 +22,10 @@ onMounted(async () => {
     <h1>Decision history</h1>
     <p class="lede">Every review is stored with its evidence, citations, critic report and trace.</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <p v-else-if="decisions && decisions.length === 0" class="placeholder">
+    <p v-else-if="decisions && decisions.length === 0" class="empty">
       No decisions yet. <RouterLink to="/">Review an incident</RouterLink>.
     </p>
-    <div v-else-if="decisions" class="table-scroll card">
+    <div v-else-if="decisions" class="table-scroll panel">
       <table class="data">
         <thead>
           <tr>
@@ -43,7 +43,7 @@ onMounted(async () => {
                 {{ dateTime(d.created_at) }}
               </RouterLink>
             </td>
-            <td><span :class="['outcome-inline', outcomeKind(d.outcome)]">{{ outcomeLabel(d.outcome) }}</span></td>
+            <td><span :class="['outcome-pill', outcomeKind(d.outcome)]">{{ outcomeLabel(d.outcome) }}</span></td>
             <td class="num">{{ pct(d.confidence) }}</td>
             <td>
               <StatusTag :tone="d.passed_critic ? 'good' : 'critical'" :label="d.passed_critic ? 'passed' : 'rejected'" />
