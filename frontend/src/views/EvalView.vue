@@ -39,6 +39,23 @@ function best(summaries: EvalSummary[]): EvalSummary | undefined {
 
 const top = computed(() => (report.value ? best(report.value.summaries.filter((s) => isAgent(s.method))) : undefined));
 const ruleOnly = computed(() => report.value?.summaries.find((s) => s.method === "baseline/rule_only"));
+const finding = computed(() => {
+  if (!top.value || !ruleOnly.value) return "Evaluation";
+  return `The agent gets ${pct(top.value.accuracy)} of ${split.value} incidents right; the same rules without an LLM get ${pct(ruleOnly.value.accuracy)}`;
+});
+
+const METRIC_HELP: Record<string, string> = {
+  accuracy: "Share of incidents where the decision matches the label.",
+  macro_f1: "F1 averaged over outcome classes, so rare outcomes count as much as common ones.",
+  wrong: "Overturned a call that was correct: the costly VAR error.",
+  missed: "Left a wrong call standing.",
+  inconclusive: "Declined to decide.",
+  conf: "Mean confidence the agent reported.",
+  ece: "Expected calibration error: the gap between confidence and actual accuracy. Lower is better.",
+  critic: "Drafts the deterministic critic accepted.",
+  citation: "Expected laws among those the agent cited.",
+  p50: "Median seconds per decision.",
+};
 
 const cases = computed(() => {
   const rows = report.value?.cases[caseMethod.value] ?? [];
@@ -50,10 +67,10 @@ const cases = computed(() => {
   <div class="page">
     <div class="page-head">
       <div>
-        <h1>Evaluation</h1>
+        <h1>{{ finding }}</h1>
         <p class="lede">
-          The agent against baselines on labelled incidents. Prompts are tuned on <em>dev</em>;
-          <em>test</em> is scored once per change.
+          Labelled incidents, scored against three baselines. Prompts are tuned on <em>dev</em>;
+          <em>test</em> is held out and scored once per change.
         </p>
       </div>
       <div class="segmented" role="radiogroup" aria-label="Split">
@@ -71,7 +88,7 @@ const cases = computed(() => {
       </div>
     </div>
 
-    <p v-if="error" class="placeholder">{{ error }}</p>
+    <p v-if="error" class="empty">{{ error }}</p>
 
     <template v-if="report">
       <div :class="{ stale: loading }">
@@ -81,34 +98,34 @@ const cases = computed(() => {
         </p>
 
         <div v-if="top" class="tiles">
-          <div class="tile">
-            <span class="eyebrow">Best agent accuracy</span>
+          <div class="tile lead">
+            <span class="tile-label">Correct decisions</span>
             <strong>{{ pct(top.accuracy) }}</strong>
-            <small>{{ methodLabel(top.method) }}<template v-if="ruleOnly"> · rules alone {{ pct(ruleOnly.accuracy) }}</template></small>
+            <small>{{ methodLabel(top.method) }}<template v-if="ruleOnly">, against {{ pct(ruleOnly.accuracy) }} for the rules alone</template></small>
           </div>
           <div class="tile">
-            <span class="eyebrow">Macro-F1</span>
-            <strong>{{ num(top.macro_f1) }}</strong>
-            <small>across outcome classes</small>
-          </div>
-          <div class="tile">
-            <span class="eyebrow">Wrong overturns</span>
+            <span class="tile-label">Wrong overturns</span>
             <strong>{{ pct(top.wrong_overturn_rate) }}</strong>
-            <small>intervened when it should not</small>
+            <small>correct calls it overturned</small>
           </div>
           <div class="tile">
-            <span class="eyebrow">Law retrieval recall@4</span>
+            <span class="tile-label">Macro-F1</span>
+            <strong>{{ num(top.macro_f1) }}</strong>
+            <small>rare outcomes weigh as much as common ones</small>
+          </div>
+          <div class="tile">
+            <span class="tile-label">Right laws retrieved</span>
             <strong>{{ pct(report.retrieval_recall) }}</strong>
-            <small>expected laws among those retrieved</small>
+            <small>expected laws among the 4 retrieved</small>
           </div>
           <div class="tile">
-            <span class="eyebrow">Latency p50 / p95</span>
-            <strong>{{ num(top.latency_p50, 1) }}s</strong>
-            <small>p95 {{ num(top.latency_p95, 1) }}s on a local GPU</small>
+            <span class="tile-label">Time per decision</span>
+            <strong>{{ num(top.latency_p50, 1) }} s</strong>
+            <small>typical; 95% finish within {{ num(top.latency_p95, 1) }} s on a local GPU</small>
           </div>
         </div>
 
-        <div class="grid-2">
+        <div class="two-col">
           <MetricBars :summaries="report.summaries" metric="accuracy" title="Accuracy" />
           <MetricBars
             :summaries="report.summaries"
@@ -120,23 +137,23 @@ const cases = computed(() => {
 
         <TagMatrix :summaries="report.summaries" />
 
-        <article class="card">
-          <h3>All metrics</h3>
+        <article class="panel">
+          <h2>All metrics</h2>
           <div class="table-scroll">
             <table class="data">
               <thead>
                 <tr>
                   <th>Method</th>
-                  <th class="num">Accuracy</th>
-                  <th class="num">Macro-F1</th>
-                  <th class="num">Wrong overturn</th>
-                  <th class="num">Missed overturn</th>
-                  <th class="num">Inconclusive</th>
-                  <th class="num">Avg conf.</th>
-                  <th class="num">ECE</th>
-                  <th class="num">Critic pass</th>
-                  <th class="num">Citation recall</th>
-                  <th class="num">p50 s</th>
+                  <th class="num"><abbr :title="METRIC_HELP.accuracy">Accuracy</abbr></th>
+                  <th class="num"><abbr :title="METRIC_HELP.macro_f1">Macro-F1</abbr></th>
+                  <th class="num"><abbr :title="METRIC_HELP.wrong">Wrong overturn</abbr></th>
+                  <th class="num"><abbr :title="METRIC_HELP.missed">Missed overturn</abbr></th>
+                  <th class="num"><abbr :title="METRIC_HELP.inconclusive">Inconclusive</abbr></th>
+                  <th class="num"><abbr :title="METRIC_HELP.conf">Avg conf.</abbr></th>
+                  <th class="num"><abbr :title="METRIC_HELP.ece">ECE</abbr></th>
+                  <th class="num"><abbr :title="METRIC_HELP.critic">Critic pass</abbr></th>
+                  <th class="num"><abbr :title="METRIC_HELP.citation">Citation recall</abbr></th>
+                  <th class="num"><abbr :title="METRIC_HELP.p50">p50 s</abbr></th>
                 </tr>
               </thead>
               <tbody>
@@ -158,9 +175,9 @@ const cases = computed(() => {
           </div>
         </article>
 
-        <article class="card">
-          <div class="card-head">
-            <h3>Cases</h3>
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Cases</h2>
             <select v-model="caseMethod" aria-label="Method">
               <option v-for="s in report.summaries" :key="s.method" :value="s.method">
                 {{ methodLabel(s.method) }}

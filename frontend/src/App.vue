@@ -15,33 +15,35 @@ onMounted(async () => {
 });
 
 function modelLabel(h: HealthStatus): string {
-  if (h.llm_provider === "FakeProvider") return "offline stub, no LLM";
-  return h.ollama_model_available ? "Ollama ready" : "Ollama model missing";
+  if (h.llm_provider === "FakeProvider") return "Offline stub, no LLM";
+  return h.ollama_model_available ? "Local LLM ready" : "LLM model missing";
 }
 </script>
 
 <template>
   <header class="topbar">
-    <RouterLink to="/" class="brand">
-      <img src="/favicon.svg" alt="" width="24" height="24" />
-      <span>VAR Agent</span>
-    </RouterLink>
-    <nav>
-      <RouterLink to="/">Analyze</RouterLink>
-      <RouterLink to="/history">History</RouterLink>
-      <RouterLink to="/evaluation">Evaluation</RouterLink>
-      <a :href="signozUrl" target="_blank" rel="noopener">Observability ↗</a>
-    </nav>
-    <span v-if="health" class="health" :class="health.ollama_model_available ? 'ok' : 'warn'">
-      <span aria-hidden="true">{{ health.ollama_model_available ? "●" : "▲" }}</span>
-      {{ modelLabel(health) }} · {{ health.laws_indexed }} laws indexed
-    </span>
-    <span v-else-if="healthError" class="health bad"><span aria-hidden="true">✕</span> API unreachable</span>
+    <div class="topbar-inner">
+      <RouterLink to="/" class="brand" aria-label="VAR Agent home">
+        <span class="brand-mark">VAR</span>
+        <span class="brand-name">Agent</span>
+      </RouterLink>
+      <nav aria-label="Main">
+        <RouterLink to="/" class="nav-link" :class="{ active: $route.name === 'analyze' }">Review</RouterLink>
+        <RouterLink to="/history" class="nav-link" :class="{ active: String($route.name).startsWith('history') || $route.name === 'decision' }">History</RouterLink>
+        <RouterLink to="/evaluation" class="nav-link" :class="{ active: $route.name === 'evaluation' }">Evaluation</RouterLink>
+        <a :href="signozUrl" target="_blank" rel="noopener" class="nav-link">Traces ↗</a>
+      </nav>
+      <span v-if="health" class="health" :class="health.ollama_model_available ? 'ok' : 'warn'">
+        <span class="dot" aria-hidden="true" />
+        {{ modelLabel(health) }} · {{ health.laws_indexed }} laws indexed
+      </span>
+      <span v-else-if="healthError" class="health bad"><span class="dot" aria-hidden="true" /> API unreachable</span>
+    </div>
   </header>
   <main>
     <RouterView />
   </main>
   <footer>
-    Decision support only: the referee decides. Law excerpts are summaries of the IFAB Laws of the Game.
+    Decision support only: the referee decides. Law excerpts paraphrase the IFAB Laws of the Game.
   </footer>
 </template>

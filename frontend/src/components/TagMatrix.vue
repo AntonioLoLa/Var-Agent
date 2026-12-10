@@ -6,8 +6,8 @@ import { humanize, methodLabel, pct } from "@/lib/format";
 
 const props = defineProps<{ summaries: EvalSummary[] }>();
 
-// Sequential blue, light to dark; the darker half takes white text.
-const STEPS = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"];
+// Sequential pitch green, light to dark; the darker half takes white text.
+const STEPS = ["#dcf2e5", "#b4e1c6", "#84cca3", "#4fb37f", "#1c8455", "#0f7446", "#075431"];
 
 const tags = computed(() =>
   [...new Set(props.summaries.flatMap((s) => Object.keys(s.by_tag)))].sort(),
@@ -19,7 +19,7 @@ function cell(summary: EvalSummary, tag: string) {
   const [ok, n] = entry as [number, number];
   const rate = n ? ok / n : 0;
   const step = Math.min(STEPS.length - 1, Math.floor(rate * STEPS.length));
-  return { ok, n, rate, bg: STEPS[step], dark: step >= 3 };
+  return { ok, n, rate, bg: STEPS[step], dark: step >= 4 };
 }
 </script>
 

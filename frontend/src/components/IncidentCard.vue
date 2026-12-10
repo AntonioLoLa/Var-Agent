@@ -7,30 +7,54 @@ import { humanize } from "@/lib/format";
 
 const props = defineProps<{ incident: IncidentInput }>();
 
-const signals = computed(() =>
-  Object.entries(props.incident.signals ?? {}).map(([key, value]) => ({
-    key: humanize(key),
-    value: typeof value === "boolean" ? (value ? "yes" : "no") : String(value),
-  })),
+const PITCH_KEYS = new Set(["attacker_x", "second_last_defender_x", "last_defender_x", "attack_direction"]);
+
+const hasPitch = computed(() => {
+  const s = props.incident.signals ?? {};
+  return typeof s.attacker_x === "number" || (props.incident.players ?? []).some((p) => p.location);
+});
+
+const checks = computed(() =>
+  Object.entries(props.incident.signals ?? {})
+    .filter(([key]) => !(hasPitch.value && PITCH_KEYS.has(key)))
+    .map(([key, value]) => ({
+      key,
+      label: humanize(key),
+      kind: typeof value === "boolean" ? (value ? "yes" : "no") : "value",
+      value:
+        typeof value === "boolean"
+          ? value ? "Yes" : "No"
+          : typeof value === "string"
+            ? humanize(value)
+            : String(value),
+    })),
 );
 </script>
 
 <template>
-  <article class="card incident">
-    <div class="incident-head">
-      <span class="pill">{{ humanize(incident.category) }}</span>
-      <span class="pill subtle">{{ humanize(incident.subtype) }}</span>
-      <span class="muted">{{ incident.match_minute }}'</span>
+  <article class="monitor">
+    <header class="monitor-bar">
+      <span class="minute">{{ incident.match_minute }}'</span>
+      <span class="monitor-title">{{ humanize(incident.subtype) }}</span>
+      <span class="monitor-sub">{{ humanize(incident.category) }}</span>
+      <span class="on-field">On-field call: <strong>{{ incident.on_field_decision }}</strong></span>
+    </header>
+    <div class="monitor-body" :class="{ 'with-pitch': hasPitch }">
+      <PitchDiagram v-if="hasPitch" :incident="incident" />
+      <div class="monitor-text">
+        <p class="description">{{ incident.description }}</p>
+        <ul v-if="checks.length" class="checklist">
+          <li v-for="c in checks" :key="c.key" :class="c.kind">
+            <span class="mark" aria-hidden="true">{{ c.kind === "yes" ? "✓" : c.kind === "no" ? "✕" : "·" }}</span>
+            <span>{{ c.label }}</span>
+            <strong>{{ c.value }}</strong>
+          </li>
+        </ul>
+        <p v-else-if="!hasPitch" class="no-signals">
+          No measured signals: the agent has only this description to go on.
+        </p>
+      </div>
     </div>
-    <p>{{ incident.description }}</p>
-    <p class="muted">On-field decision: <strong>{{ incident.on_field_decision }}</strong></p>
-    <PitchDiagram :incident="incident" />
-    <dl v-if="signals.length" class="signals">
-      <template v-for="s in signals" :key="s.key">
-        <dt>{{ s.key }}</dt>
-        <dd>{{ s.value }}</dd>
-      </template>
-    </dl>
-    <p v-else class="muted">No measured signals: the agent has only the description to go on.</p>
+    <footer v-if="$slots.default" class="monitor-foot"><slot /></footer>
   </article>
 </template>

@@ -37,10 +37,11 @@ describe("DecisionReport", () => {
       props: { decision, traceId: "a".repeat(32), expected: "confirm_original_decision" },
     });
     const text = wrapper.text();
-    expect(text).toContain("Overturn: disallow goal");
+    expect(wrapper.find(".kicker").text()).toBe("Overturn");
+    expect(wrapper.find(".verdict-title").text()).toBe("Disallow goal");
     expect(text).toContain("Critic rejected");
     expect(text).toContain("1 revision");
-    expect(text).toContain("Label: Confirm on-field decision");
+    expect(text).toContain("Label says: Confirm on-field decision");
     expect(text).toContain("law11_offside_position");
     expect(text).toContain("Uncited law");
     expect(wrapper.find("a[href$='/trace/" + "a".repeat(32) + "']").exists()).toBe(true);
