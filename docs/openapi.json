@@ -12,7 +12,7 @@
           "health"
         ],
         "summary": "Health",
-        "description": "`llm_provider` is fixed at startup; the `ollama_*` fields are a live probe.",
+        "description": "`llm_provider` is fixed at startup; `ollama_*` is a live probe, null with the fake provider.",
         "operationId": "health_api_health_get",
         "responses": {
           "200": {
