@@ -47,3 +47,13 @@ def test_prompt_lists_allowed_outcomes(offside_incident):
     prompt = build_reasoning_prompt(offside_incident, EVIDENCE, LAWS)
     assert "- overturn_disallow_goal:" in prompt
     assert "overturn_upgrade_to_red" not in prompt
+
+
+def test_law_excerpts_render_on_one_line():
+    from var_agent.agent.prompts import render_laws_block
+    from var_agent.domain.models import LawReference
+
+    law = LawReference(
+        law_id="law11_x", law_number="Law 11", title="t", snippet="Intro:\n• one\n• two"
+    )
+    assert render_laws_block([law]) == "- law11_x :: Law 11 :: Intro: • one • two"

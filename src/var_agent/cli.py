@@ -23,7 +23,7 @@ def analyze(
     settings = get_settings()
     configure_observability(settings, service_name="var-agent-cli")
     incident = Incident.model_validate_json(incident_file.read_text(encoding="utf-8"))
-    retriever = LawRetriever(model_name=settings.embedding_model)
+    retriever = LawRetriever(model_name=settings.embedding_model, top_k=settings.retrieval_top_k)
     llm = build_llm_provider(settings)
     decision = run_agent(incident, retriever, llm, max_revisions=settings.max_revisions)
     typer.echo(json.dumps(decision.model_dump(mode="json"), indent=2))
@@ -42,12 +42,27 @@ def eval(
 
     settings = get_settings()
     configure_observability(settings, service_name="var-agent-eval")
+    retriever = LawRetriever(model_name=settings.embedding_model, top_k=settings.retrieval_top_k)
+    if not retriever.corpus.official:
+        typer.echo("The eval scores the official IFAB corpus: run `make laws` first.", err=True)
+        raise typer.Exit(1)
     default_model = "fake" if settings.llm_provider == "fake" else settings.ollama_model
     model_list = [m.strip() for m in models.split(",") if m.strip()] or [default_model]
-    run = run_evaluation(split=None if split == "all" else split, models=model_list)
+    run = run_evaluation(
+        split=None if split == "all" else split, models=model_list, retriever=retriever
+    )
     typer.echo(render_markdown(run))
     if save:
         typer.echo(f"Saved {save_run(run)}")
+
+
+@app.command()
+def laws() -> None:
+    """Download the IFAB Laws of the Game PDF and build the official law corpus."""
+    from var_agent.retrieval import ifab
+
+    chunks = ifab.build_corpus(ifab.download_pdf())
+    typer.echo(f"{len(chunks)} sections of {ifab.EDITION} written to {ifab.CORPUS_PATH}")
 
 
 @app.command()

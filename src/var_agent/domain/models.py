@@ -88,6 +88,7 @@ class LawReference(ApiModel):
     law_number: str = Field(description="e.g. 'Law 11'")
     title: str
     snippet: str = Field(description="The retrieved excerpt actually shown to the LLM")
+    page: int | None = Field(default=None, description="Page in the IFAB booklet, if official")
     score: float = Field(default=0.0, description="Retriever similarity score")
 
 

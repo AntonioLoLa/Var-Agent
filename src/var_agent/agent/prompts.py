@@ -103,7 +103,10 @@ def render_evidence_block(evidence: EvidenceBundle) -> str:
 
 
 def render_laws_block(laws: list[LawReference]) -> str:
-    lines = [f"- {law.law_id} :: {law.law_number} :: {law.snippet}" for law in laws]
+    # One line per law: the id format is parsed back, so the excerpt's own lines are joined.
+    lines = [
+        f"- {law.law_id} :: {law.law_number} :: {' '.join(law.snippet.split())}" for law in laws
+    ]
     return "\n".join(lines) if lines else "(no laws retrieved)"
 
 
