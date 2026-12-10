@@ -21,13 +21,17 @@ class Settings(BaseSettings):
     llm_provider: str = "ollama"  # "ollama" | "fake"
     ollama_host: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b"
+    # Ollama's default context is small enough to truncate a prompt with official law text.
+    ollama_num_ctx: int = 8192
 
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    # "official" (built by `var-agent laws`), "curated" (the paraphrased fallback) or "auto".
+    law_corpus: str = "auto"
 
     database_url: str = f"sqlite:///{DATA_DIR / 'var_agent.db'}"
 
     max_revisions: int = 2
-    retrieval_top_k: int = 4
+    retrieval_top_k: int = 6
 
     log_level: str = "INFO"
     # Standard OpenTelemetry variable names, without the VAR_AGENT_ prefix.

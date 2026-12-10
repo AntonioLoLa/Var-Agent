@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
+
+# Tests run on the committed paraphrases, whether or not `make laws` built the official corpus.
+os.environ["VAR_AGENT_LAW_CORPUS"] = "curated"
 
 import pytest
 from opentelemetry import trace
